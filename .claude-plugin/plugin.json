@@ -1,0 +1,8 @@
+{
+  "name": "front-door",
+  "version": "0.1.0",
+  "description": "Write, rewrite or review a GitHub README so it reads as a professional, trustworthy landing page: guidelines drawn from 49 widely used open-source projects, a fill-in template, and a zero-dependency checker for broken links and images, badges, alt text, unproven adjectives and missing trust signals.",
+  "author": { "name": "mtblck" },
+  "license": "MIT",
+  "keywords": ["readme", "documentation", "github", "landing-page", "open-source"]
+}
