@@ -93,3 +93,29 @@ Star-count badges appeared 4 times; download counts rarely.
   the sidebar, and look thin on a young repo.
 - **Unexplained numbers.** Every top project that quoted a speed-up linked its
   method or showed the setup; copy that or drop the number.
+
+## Keeping it current
+
+Behind the "keep it true after each change" rule and the `sync` mode. Read on
+2026-12-06.
+
+- Tan, Wagner and Treude, "Detecting Outdated Code Element References in
+  Software Repository Documentation" (Empirical Software Engineering 29, article 5, 2024;
+  [doi:10.1007/s10664-023-10397-6](https://doi.org/10.1007/s10664-023-10397-6),
+  [arXiv:2212.01479](https://arxiv.org/abs/2212.01479)): "we analysed over
+  3,000 GitHub projects and found that most projects contain at least one
+  outdated code element" reference in their documentation.
+  The authors call outdated documentation "a pervasive problem in software
+  development, preventing effective use of software".
+- The same authors later packaged the check as a GitHub Action that scans
+  documentation on each pull request ("Wait, wasn't that code here before?
+  Detecting Outdated Software Documentation", 2023,
+  [arXiv:2307.04291](https://arxiv.org/abs/2307.04291)). Front Door checks at
+  commit time instead, inside Claude Code, so the README fix can land in the
+  same change.
+- What the drift checker looks at comes from what the README template asks
+  for (install name, requirements, commands, flags, configuration, license,
+  badges) and from the `command` rule's failures: a snippet that names a
+  script, make target or file the repo no longer has. It reports the changed
+  file and the README section; deciding whether the README needs an edit stays
+  with the person or Claude reading the diff.

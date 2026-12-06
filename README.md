@@ -30,8 +30,13 @@ GitHub's and the package registries' own documentation.
   community files and npm, PyPI or crates.io page match it; `community-files`
   writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms
   and the PR template.
-- **Review first**: every skill have a mode that reports findings ranked by
+- **Review first**: every skill has a mode that reports findings ranked by
   what a visitor notices first and changes nothing.
+- **Notices when the README falls behind**: after Claude makes a commit, a
+  hook checks whether it changed something the README describes (package name,
+  requirements, scripts, flags, environment variables, license) without
+  touching the README, and tells Claude what. `/front-door:readme sync` reads
+  the diff and edits only the lines that are now wrong.
 - **Facts only**: every claim traces to the code, a doc or a measurement with
   its method. No invented users, benchmarks or download counts.
 - **Checkers you can run without Claude**: Node 18+, zero dependencies, read
@@ -81,6 +86,27 @@ info  wording       L5    "blazing": replace with a fact or a number, or drop it
 `--json` prints the same for scripts. It exits 1 when there's an error, so it
 can run in CI.
 
+The drift checker lists what changed since the README last did (or since
+`--since <ref>`) that the README may not reflect:
+
+```bash
+node skills/readme/scripts/check-readme-drift.mjs .
+```
+
+```
+README.md: 4 file(s) changed since 7cdd7bd
+likely   flag            flags the README uses are gone from the code: --verbose  [Usage]
+likely   script-removed  script "build" was removed from package.json and the README runs it  [Usage / Contributing]
+likely   manifest        "engines" changed in package.json: {"node":">=18"} → {"node":">=20"}  [Requirements]
+likely   env             reads new environment variables the README doesn't name: API_TOKEN  [Configuration]
+possible flag            new flags the README doesn't name: --quiet  [Usage]
+possible script-added    script "compile" was added to package.json  [Usage / Contributing]
+```
+
+The plugin's hook runs the same check on each commit Claude makes and stays
+quiet when nothing README-facing changed or the README changed too. Set
+`FRONT_DOOR_README_HOOK=0` to turn it off.
+
 The repo page checker reads the repo plus a folder of JSON saved from GitHub's
 API (`repo.json`, `release.json`, `community.json`; the skill shows the
 commands):
@@ -120,6 +146,8 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
 | [`research.md`](skills/readme/references/research.md) | The sample, the counts and the examples behind the rules |
 | [`templates/README.md`](skills/readme/templates/README.md) | The fill-in template, with notes for libraries, CLIs, apps and monorepos |
 | [`check-readme.mjs`](skills/readme/scripts/check-readme.mjs) | The README checker |
+| [`check-readme-drift.mjs`](skills/readme/scripts/check-readme-drift.mjs) | Lists committed changes the README may not reflect yet |
+| [`hooks/`](hooks) | The post-commit hook that runs the drift check after Claude commits |
 | [`repo-page/SKILL.md`](skills/repo-page/SKILL.md) | The repo page workflow: gather, check, propose, apply on approval |
 | [`repo-page/…/guidelines.md`](skills/repo-page/references/guidelines.md) | About, website, topics, social preview, releases, community files, registry page |
 | [`repo-page/…/research.md`](skills/repo-page/references/research.md) | The GitHub and registry docs behind each rule, with dates |
@@ -136,6 +164,11 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
 - The checkers read Markdown and TOML with regular expressions, not full
   parsers, so unusual HTML or manifests can slip past them. They don't fetch
   anything; GitHub facts come from JSON you save first.
+- The hook only sees commits Claude makes. For commits made elsewhere, run
+  `/front-door:readme sync`; it checks everything since the README last
+  changed. The drift checker reads diffs, not behavior, so a changed default
+  or a subcommand built from a table can slip past it; the skill reads the
+  commit messages and entry-point diffs for those.
 - They can't see the rendered page or the social preview image. Look at the README on GitHub in light and dark
   themes and at phone width before you merge.
 

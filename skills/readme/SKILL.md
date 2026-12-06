@@ -1,7 +1,7 @@
 ---
 name: readme
-description: Write, rewrite or review a GitHub README (the repo's landing page) so it looks professional and earns trust - hero, badges, demo media, install and quick start, proof, limits, signs of maintenance, docs links - from what widely used open-source projects do. Use when asked to write, improve, review or "make professional" a README, or when a repo's front door needs work before a launch.
-argument-hint: "[review | write] [path to README] (default: improve the repo's README)"
+description: Write, rewrite or review a GitHub README (the repo's landing page) so it looks professional and earns trust - hero, badges, demo media, install and quick start, proof, limits, signs of maintenance, docs links - from what widely used open-source projects do. Use when asked to write, improve, review or "make professional" a README, when a repo's front door needs work before a launch, or to check whether committed code changes left the README out of date (sync).
+argument-hint: "[review | write | sync [since-ref]] [path to README] (default: improve the repo's README)"
 ---
 
 # README
@@ -17,6 +17,9 @@ Files next to this one:
 - `references/research.md`: the 49-README sample behind the rules, with
   examples to point at. Read it when you need to justify a choice.
 - `scripts/check-readme.mjs`: zero-dependency checker (`node <path>/scripts/check-readme.mjs README.md`).
+- `scripts/check-readme-drift.mjs`: lists committed changes the README may not
+  reflect yet (`node <path>/scripts/check-readme-drift.mjs . [--since <ref>]`).
+  The plugin's post-commit hook runs it on each commit Claude makes.
 
 ## Modes
 
@@ -27,6 +30,10 @@ Files next to this one:
   repo's facts.
 - **default (improve)**: keep what's accurate and specific, restructure it into
   the template's order, fill the gaps, cut the rest.
+- **sync [since-ref]**: check whether code committed since `since-ref` (default:
+  the last commit that changed the README) left the README out of date, and
+  fix only that. See "Sync" below. Use it when the post-commit hook notes
+  README-facing changes, or when asked whether the README is still current.
 
 ## Rules
 
@@ -83,6 +90,37 @@ Files next to this one:
 7. **Deliver**: a draft PR with the README change, a short before/after of the
    first screen (screenshots when you have them), the checker output, and the
    new tagline, so `repo-page` can match the About text and manifest to it.
+
+## Sync
+
+Keeps an existing README true after code changes; it doesn't restyle it.
+
+1. **List the changes.** Run `check-readme-drift.mjs <repo> [--since <ref>]`.
+   It names changed files a README usually describes (manifest name, `bin`,
+   scripts, engines and license; Makefile targets; `.env.example`; new
+   environment variables and CLI flags in code; deleted or renamed paths the
+   README names; LICENSE; new skills or workflows) and the section each one
+   touches. `likely` means the README names the old thing or misses a new
+   one; `possible` means look. It skips tests, lockfiles and the changelog.
+2. **Read the diff, not just the list.** `git diff <ref> HEAD -- <file>` for
+   each flagged file, plus `git log --oneline <ref>..HEAD` for intent. The
+   checker can't see behavior changes (a new subcommand built from a table, a
+   changed default), so skim the commit messages and the source diffs of entry
+   points for those too.
+3. **Compare with the README** section by section: install line and package
+   name, requirements, quick start and usage commands, flags, configuration and
+   environment variables, feature list, badges, license, limits. Then run
+   `check-readme.mjs`: its `command` rule catches snippets that now name a
+   missing script, target or file.
+4. **Decide per finding**: update the README, leave it (internal change, or
+   the README links to docs that cover it), or update the docs it links to
+   instead. A new feature goes in only if a first-time visitor needs it;
+   most belong in the docs or the changelog.
+5. **Deliver.** If nothing needs to change, say so in one line with the range
+   you checked. Otherwise edit only the affected lines, keep the README's
+   voice and structure, run the checker, and put the edit in its own commit
+   (or the open PR for the code change). Don't rewrite unrelated sections; if
+   the README needs more than a sync, offer the default mode.
 
 ## Related skills
 

@@ -9,6 +9,17 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- A post-commit hook: after Claude runs `git commit`, Front Door checks whether the commit changed something the
+  README describes (package name, `bin`, scripts, engines, license, Makefile targets, `.env.example`, new
+  environment variables or CLI flags in code, deleted or renamed paths the README names, new skills) without
+  changing the README, and tells Claude which files and sections. It stays quiet otherwise. Set
+  `FRONT_DOOR_README_HOOK=0` to turn it off (#9).
+- `readme` skill `sync [since-ref]` mode: reviews code committed since the README last changed, reads the diff
+  against the README and edits only the lines that are now wrong, or says none are (#9).
+- `check-readme-drift.mjs`: the zero-dependency checker behind both, usable on its own (#9).
+
 ## [0.3.1] - 2026-12-06
 
 ### Fixed

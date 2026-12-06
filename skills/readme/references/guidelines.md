@@ -137,6 +137,14 @@ release will not break them. Put these where they're easy to find:
 - **Who maintains it**: a name, a team or a company, and how to reach them.
 - A **Roadmap** or the issue/milestone view, if there is one.
 
+**Keep it true after each change.** A README that names a removed script, an
+old package name or a flag that no longer exists reads as abandoned, however
+recent the last commit. Outdated references are common: a study of over 3,000
+GitHub projects found most had at least one (`research.md`, "Keeping it
+current"). When a commit changes what the README describes (install name,
+requirements, commands, flags, configuration, license), update the README in
+the same pull request. The `sync` mode and the post-commit hook check this.
+
 Outside the README, GitHub's community profile looks for: LICENSE,
 CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, issue and PR templates. Link
 the ones that exist; don't link files that don't.
@@ -232,3 +240,4 @@ The `repo-page` skill's guidelines cover these in full, with a checker.
 - [ ] Every link and relative path resolves; every snippet runs
 - [ ] About, topics, website and social preview set
 - [ ] Every command in a shell block names a script, target or file that exists
+- [ ] Nothing committed since the README last changed makes it wrong (`sync`)
