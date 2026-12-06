@@ -9,6 +9,8 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
 ### Added
 
 - `readme` skill `audit` mode: grades an existing README A to F in five parts (first screen, length against the
@@ -25,7 +27,6 @@ version with the date and bumps `plugin.json` to match.
 - `check-readme.mjs` no longer reports links inside inline code (`` `fn[opts](input)` ``) as broken, links and
   images that climb above the repo (`../../releases`, `../assets/x.png` on an assets branch) as missing files, or
   the module in `node -r ts-node/register` as a missing script (#14).
-
 - `media` skill: `capture.mjs` now records what is on screen after a `scroll` step. It used to keep capturing the
   top of the page, so a loop that scrolled the window showed the page standing still (#13).
 
@@ -112,7 +113,8 @@ version with the date and bumps `plugin.json` to match.
   alt text, badge count and kind, first code block position, oversize media, dark-mode logos, the 500 KiB limit,
   unproven adjectives and community files.
 
-[Unreleased]: https://github.com/mtblck/front-door/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/mtblck/front-door/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/mtblck/front-door/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mtblck/front-door/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/mtblck/front-door/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mtblck/front-door/compare/v0.2.0...v0.3.0
