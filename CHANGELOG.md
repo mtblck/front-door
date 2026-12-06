@@ -9,6 +9,17 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- `review` mode now checks the repo page around the README: About description, website, topics, latest release
+  and GitHub's community profile (which of LICENSE, CONTRIBUTING, CODE_OF_CONDUCT and issue and PR templates
+  exist), and reports what's missing or stale (#PR).
+- Checker `command` rule: warns when a shell code block runs an `npm`/`pnpm`/`yarn`/`bun` script, a `make`
+  target or a repo script that doesn't exist, following `cd` into subfolders (#PR).
+- Checker `manifest` note: flags a published `package.json`, `pyproject.toml` or `Cargo.toml` missing the
+  description, repository, homepage, keywords or categories that registry pages and search use, and the
+  guidelines now say what each registry shows from them (#PR).
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

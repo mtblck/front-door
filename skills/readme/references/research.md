@@ -93,3 +93,30 @@ Star-count badges appeared 4 times; download counts rarely.
   the sidebar, and look thin on a young repo.
 - **Unexplained numbers.** Every top project that quoted a speed-up linked its
   method or showed the setup; copy that or drop the number.
+
+## Platform docs behind section 12
+
+Read on 2026-12-06. These are what the platforms document, not sample counts.
+
+- **GitHub community profile:** [REST API endpoints for community
+  metrics](https://docs.github.com/en/rest/metrics/community).
+  `GET /repos/{owner}/{repo}/community/profile` returns `health_percentage`,
+  `description`, `documentation` and a `files` object covering code of
+  conduct, contributing, issue template, PR template, license and README. The
+  repository can't be a fork.
+- **npm:** [package.json docs](https://docs.npmjs.com/cli/v11/configuring-npm/package-json).
+  `description` and `keywords` help people discover the package in
+  `npm search`; with a GitHub `repository`, `npm repo` finds the code; `bugs`
+  is used by `npm bugs`. The page doesn't say how the package page shows each
+  field.
+- **PyPI:** [Project metadata](https://docs.pypi.org/project_metadata/). The
+  `description` field is the one-line summary shown at the top of every
+  project page; `keywords` are shown as tags; `[project.urls]` are listed on
+  the project page in table order, and URLs proven at upload (for example
+  through Trusted Publishing) are marked verified.
+- **crates.io:** [The Cargo manifest
+  format](https://doc.rust-lang.org/cargo/reference/manifest.html).
+  crates.io requires `description` and displays it with the package; it allows
+  at most 5 `keywords` (ASCII, 20 characters each) and 5 `categories` that
+  must match its category slugs; `homepage` should not repeat `repository` or
+  `documentation`.
