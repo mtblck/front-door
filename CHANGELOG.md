@@ -19,7 +19,8 @@ version with the date and bumps `plugin.json` to match.
 - `check-media.mjs`: a zero-dependency checker for GIFs over 5 MB or GitHub's 10 MB cap, loops over 10 s or that
   play once, images without alt text, loops with no scene or shot list to re-render them from, no image in the
   first 40 lines and an unlinked `homepage` (#10).
-- Front Door's own README now has a hero image and a loop for each skill, made with `media` (#10).
+- Front Door's own README now has a hero image and a loop for each skill, made with `media`, each with its own
+  layout so they don't read as one GIF repeated (#10).
 
 ### Changed
 

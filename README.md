@@ -77,7 +77,7 @@ output in them are real runs of the checkers on their test fixtures.
 Writes the README from a template drawn from the sample, or reviews the one you
 have, and checks it the way a reviewer would.
 
-<img src=".github/readme/readme.gif" alt="A README card is scanned while the checker lists a missing image, a broken link and a vague word; each is fixed, the card gets check marks and a second run prints No findings" width="800">
+<img src=".github/readme/readme.gif" alt="A README is scanned and review notes appear in its margin for a missing image, a broken link and a vague word; each is fixed and checked off, and the README is stamped No findings" width="800">
 
 ### `media`
 
@@ -85,21 +85,21 @@ Makes the hero image and one short loop per feature: recorded from the running
 app with Playwright, or, for work with nothing to film, drawn as an explainer
 in the project's brand.
 
-<img src=".github/readme/media.gif" alt="Frames fly from a terminal running render.mjs into an empty image slot in a README card, which fills with a playing loop; the media checker then prints No findings" width="800">
+<img src=".github/readme/media.gif" alt="A pipeline: lines of a scene file light up, a film strip of frames rolls through render.mjs, and the finished loop starts playing in an empty image slot in a README" width="800">
 
 ### `repo-page`
 
 Checks the About text, website, topics, releases and package manifest against
 the README and GitHub's own data, and proposes the fixes.
 
-<img src=".github/readme/repo-page.gif" alt="A repo sidebar with an empty About box, a badly formed topic and a mismatched package.json description; the repo page checker flags all three, they are fixed, and a second run prints No findings" width="800">
+<img src=".github/readme/repo-page.gif" alt="A repo page with an empty About box: an arrow carries the README's tagline into it, the website and topics json, formatter and cli appear, and the checker's error changes to No findings" width="800">
 
 ### `community-files`
 
 Writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms and
 the PR template from the repo's own commands and contacts.
 
-<img src=".github/readme/community-files.gif" alt="A file list with problems in the code of conduct, a bug template and SECURITY.md; the community files checker lists them, each gets a check mark, a pull request template is added, and a second run counts four community files" width="800">
+<img src=".github/readme/community-files.gif" alt="Six dashed tiles on green, each naming a community file and what is wrong with it, fill in one by one with check marks while a community standards bar fills to the end" width="800">
 
 ## The checkers
 

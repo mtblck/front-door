@@ -38,6 +38,11 @@ badges.
   output. Each loop sits under the heading of the feature it shows, and each shows one thing.
 - **Five to seven loops is not a norm.** Only 3 of 49 show three or more, and two of those show far more
   than seven. The count should follow the features that have something to see, not a target.
+- **Captured loops differ by nature; drawn ones have to be made to.** gum's GIFs each show a different
+  command's own UI and Rich's each show a different renderable, so no two look alike at a glance. Drawn
+  explainers start from one template, so the same split layout repeats unless each scene gets its own.
+  Front Door's first set of four loops did exactly that, and in review (2026-12-06) they read as one GIF
+  shown four times.
 - **Libraries mostly show nothing, and that leaves room.** 23 show no image of the project. A library's code
   sample is its demo, so an explainer is optional there; for a tool whose work is invisible (a plugin, a
   linter, a checker), a drawn explainer is the only way to show it, which is why `media` makes them. None of

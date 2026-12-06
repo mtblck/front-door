@@ -62,7 +62,8 @@ machine without them, say what to install (the scripts print it) and stop.
    fonts in `.github/readme/fonts/` with their license, and build the scene from its parts (guidelines
    section 5). Run the real command first and copy its real output into the scene. Render with
    `render.mjs`, then look at the first frame, the result and the last frame (extract them with FFmpeg or
-   `--poster`) and fix what reads badly. Iterate on one scene until the style is right before doing the rest.
+   `--poster`) and fix what reads badly. Iterate on one scene until the style is right, then give every other scene its own layout
+   and background (guidelines section 5) so the loops don't look alike.
 5. **Hero.** A still: the best capture frame at full width, or a scene made to be a still (render it with
    `--poster` and use the PNG). Under 2 MB.
 6. **Put them in the README.** The hero under the tagline; each loop under its feature's heading with alt

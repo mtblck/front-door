@@ -99,6 +99,12 @@ leaves `<name>.failed.png` showing where it stopped.
   file list and an About box. Keep the shapes, drop the detail.
 - **One beat at a time.** Each change gets its own delay, about 0.4 s apart, so the eye can follow it: the
   scan line passes, a finding pops up beside the line it found, the output line appears, the fix lands.
+- **Give each loop its own layout.** Loops on one page that share a layout read as the same GIF at a
+  glance, and visitors skip the rest. Pick a different composition for each feature, for example: one big
+  document with notes in its margin; a page in two columns with an arrow between them; a grid of tiles
+  filling in with a progress bar; a left-to-right pipeline; a full-width terminal; a before and after.
+  Vary the background too (the paper color, white, the brand color, dark). Keep the caption, fonts and
+  palette the same, so they still read as one set.
 - **Brand, not decoration.** Colors and fonts from the brand kit or the site. The accent marks the one thing
   to look at in each beat; success uses the primary color.
 - **A caption on top,** in the README's own words: what it does and, in the accent, the point. One line, and
