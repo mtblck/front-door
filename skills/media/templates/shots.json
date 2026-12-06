@@ -3,6 +3,14 @@
   "viewport": { "width": 1280, "height": 800 },
   "scale": 2,
   "theme": "light",
+  "$login": "Delete login if the app has no sign-in. The password comes from the DEMO_PASSWORD environment variable.",
+  "login": [
+    { "goto": "/login" },
+    { "type": "input[name=email]", "text": "demo@example.com" },
+    { "type": "input[name=password]", "env": "DEMO_PASSWORD" },
+    { "click": "button[type=submit]", "until": "nav" }
+  ],
+  "redact": ["email", "token"],
   "shots": [
     {
       "name": "add-item",
@@ -13,7 +21,7 @@
       "pad": 24,
       "steps": [
         { "type": "input[name=title]", "text": "Water the plants" },
-        { "click": "button:has-text('Add')", "wait": 600 }
+        { "click": "button:has-text('Add')", "until": "li:has-text('Water the plants')", "wait": 400 }
       ],
       "hold": 1500
     }

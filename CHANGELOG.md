@@ -14,8 +14,28 @@ version with the date and bumps `plugin.json` to match.
 - `capture.mjs` shot lists take `drag` (press on an element and move it by `dx`/`dy`: sliders, split handles,
   canvases) and `fill` (set an input's value without typing, such as a color picker, scrolling it into view
   first). (#17)
+- `capture.mjs` waits on conditions instead of timers: mouse steps wait for their element to be visible, any
+  step can wait `until` a selector appears or the network is idle, and new `gone`, `waitForText`,
+  `waitForUrl` and `idle` steps wait for a spinner to go, a message, an address or a quiet network. Before the
+  first frame it waits for web fonts and the network. (#18)
+- New steps: `scrollTo` (smooth scroll until an element is in view) and `select` (pick an option). `press`
+  takes shortcuts such as `Mod+K` (Ctrl, or ⌘ on a Mac) and shows the keys in a badge on screen. (#18)
+- Signed-in captures: a saved Playwright `storageState`, a `cookies` file, or `login` steps that run once
+  before the shots and aren't recorded. Passwords come from environment variables (`"env"`), not the shot
+  list. (#18)
+- `redact: ["email", "token"]` blurs emails, API keys, access tokens, JWTs and long hex ids in every frame,
+  in text and inputs; `mask` blurs whatever a CSS selector matches. (#18)
+- `variants` records each shot in several looks in one run: `light`, `dark`, `phone`, `tablet`, combinations
+  such as `phone-dark`, or your own theme and window size. Each writes `<name>-<variant>.gif`. (#18)
+- A failure report: after the run, `capture-report.md` lists each failed shot with the step, the reason (such
+  as "no element matches") and a screenshot of the page as it gave up, the target outlined in red. (#18)
+- `capture.mjs --check` checks a shot list for unknown keys and bad values without opening a browser, and
+  every run checks it first. `check-media.mjs` warns about failed-capture leftovers in `.github/readme/`. (#18)
 
 ### Fixed
+
+- `check-media.mjs` counts a shot list as the source of a variant GIF (`report-dark.gif` from the shot
+  `report`). (#18)
 
 - `capture.mjs` draws its cursor from pointer events, so it follows drags in apps that call `preventDefault`
   on `pointerdown` instead of freezing where the drag began. (#17)

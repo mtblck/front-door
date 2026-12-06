@@ -77,3 +77,28 @@ badges.
   screenshots in a loop instead: about 20 frames a second for an 800 by 500 page at 2x.
 - The sandbox's network policy blocks most outside sites (a live product site returned 403), so capture runs
   against the project started on localhost, or a host the environment allows.
+
+## Capturing a running app (Playwright's docs, read 2026-12-06)
+
+- **Wait on conditions.** Playwright "auto-waits for all the relevant checks to pass and only then performs
+  the requested action": visible, stable and receiving events before a click or hover
+  ([Auto-waiting](https://playwright.dev/docs/actionability)). `capture.mjs` moves a drawn cursor with
+  `mouse.move` rather than `locator.click`, so it waits for visibility itself before each mouse step.
+- **Network idle** is "no network connections for at least 500 ms", and Playwright only applies it to a page
+  load ([Page](https://playwright.dev/docs/api/class-page), `waitUntil`). Requests a click starts later aren't
+  covered, so `capture.mjs` counts requests in flight itself and uses the same 500 ms.
+- **Saved sign-ins.** "The browser state file may contain sensitive cookies and headers that could be used to
+  impersonate you or your test account. We strongly discourage checking them into private or public
+  repositories." ([Authentication](https://playwright.dev/docs/auth))
+- **Shortcuts.** Playwright's `ControlOrMeta` is Ctrl on Windows and Linux and Meta (⌘) on macOS
+  ([Keyboard](https://playwright.dev/docs/api/class-keyboard)); `Mod` in a shot list maps to it.
+- **Light and dark images.** 21 of the 49 READMEs sampled for the `readme` skill ship light and dark images
+  through `<picture>` and `prefers-color-scheme` (`skills/readme/references/research.md`).
+
+## Redaction, measured in Claude's cloud sandbox (2026-12-06)
+
+- A `backdrop-filter: blur()` box drawn over private text came out unblurred in some frames of Chromium's
+  `Page.captureScreenshot` (the text was readable under a grey tint), so `capture.mjs` doesn't use overlays.
+- A CSS custom highlight (`::highlight()` with transparent text and a blurred `text-shadow`) over each match,
+  and `filter: blur()` on masked elements, were blurred in every frame checked, in light and dark. The test
+  app's API key in near-black text had no pixel darker than 194 of 255 once redacted, against 27 without (the test asserts over 100 and under 80).

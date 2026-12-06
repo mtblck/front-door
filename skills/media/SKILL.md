@@ -22,7 +22,8 @@ Files next to this one:
 - `templates/scene.html`: the starting point for an explainer scene.
 - `templates/shots.json`: the starting point for a shot list.
 - `scripts/render.mjs`: `node <skill>/scripts/render.mjs <scene.html> [--out x.gif] [--seconds N] [--fps 25] [--scale 2] [--mp4] [--poster S]`
-- `scripts/capture.mjs`: `node <skill>/scripts/capture.mjs <shots.json> [--url URL] [--only name] [--mp4]`
+- `scripts/capture.mjs`: `node <skill>/scripts/capture.mjs <shots.json> [--url URL] [--only name] [--variant name] [--mp4] [--check]`
+- `scripts/shots.mjs`: the shot-list format `capture.mjs` checks against. Zero dependencies.
 - `scripts/check-media.mjs`: `node <skill>/scripts/check-media.mjs <repo dir> [--json]`. Zero dependencies.
 
 `render.mjs` and `capture.mjs` need Playwright's Chromium and FFmpeg. Claude's cloud sandbox has both; on a
@@ -40,7 +41,11 @@ machine without them, say what to install (the scripts print it) and stop.
 - **Real, not staged.** Every word, command, number and result on screen comes from the repo or a real run.
   Drawn stand-ins for shapes are fine; invented output, users, data or numbers are not.
 - **No secrets on screen.** Test data and test accounts only, from the project's own fixtures or seed files.
-  Check every frame you'll ship for tokens, emails and names before it goes in a commit.
+  Turn on `"redact": ["email", "token"]` and `mask` anything else private by selector, then still check every
+  frame you'll ship for tokens, emails and names before it goes in a commit.
+- **No secrets in files.** Passwords go in environment variables (`"env"` on a `type` or `fill` step), never in
+  `shots.json`. A storage state or cookie file is a live session: keep it out of git, and never commit
+  `capture-report.md` or `*.failed.png`.
 - **Keep the source.** Each loop's scene or shot list sits next to it in `.github/readme/`, so it can be
   rendered again when the feature changes.
 - **README changes go in a PR** (draft first), with the GIFs and their sources. Uploading video attachments,
@@ -57,7 +62,10 @@ machine without them, say what to install (the scripts print it) and stop.
    anything bigger than one loop.
 3. **Capture** (features with a screen). Start the project the way its README says; seed test data. Copy
    `templates/shots.json` to `.github/readme/shots.json`, write a shot per feature, and run
-   `capture.mjs`. A failed shot leaves `<name>.failed.png`: read it and fix the selector or setup.
+   `capture.mjs --check`, then `capture.mjs`. Behind a login, add `login` steps with the password from an
+   environment variable, or point `storageState` at a saved session. Wait on what each step needs (`until`,
+   `gone`, `idle`) rather than a long `wait`. Failures are listed in `capture-report.md` with the step, the
+   reason and `<name>.failed.png`: read the screenshot, fix the selector or setup, and re-run with `--only`.
 4. **Draw** (features without one). Copy `templates/scene.html` to `.github/readme/<feature>.html`, put the
    fonts in `.github/readme/fonts/` with their license, and build the scene from its parts (guidelines
    section 5). Run the real command first and copy its real output into the scene. Render with

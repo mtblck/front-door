@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -51,4 +52,23 @@ test('no image near the top and an unlinked homepage are noted', () => {
   const r = rules(run('bad'))
   assert.ok(r.includes('info hero'))
   assert.ok(r.includes('info demo-link'))
+})
+
+test('a variant GIF counts its shot list as its source, and failed-capture leftovers are flagged', async () => {
+  const { mkdtempSync, cpSync, copyFileSync, writeFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const dir = mkdtempSync(join(tmpdir(), 'fd-media-'))
+  try {
+    cpSync(join(here, 'fixtures', 'good'), dir, { recursive: true })
+    const media = join(dir, '.github', 'readme')
+    copyFileSync(join(media, 'checker.gif'), join(media, 'report-dark.gif'))
+    writeFileSync(join(media, 'shots.json'), JSON.stringify({ url: 'http://x', variants: ['light', 'dark'], shots: [{ name: 'report' }] }))
+    writeFileSync(join(media, 'report-light.failed.png'), '')
+    writeFileSync(join(dir, 'README.md'), readFileSync(join(dir, 'README.md'), 'utf8') + '\n![The report loads and its table fills in](.github/readme/report-dark.gif)\n')
+    const out = JSON.parse(spawnSync(process.execPath, [checker, dir, '--json'], { encoding: 'utf8' }).stdout)
+    assert.ok(!out.findings.some((f) => f.rule === 'source' && f.message.includes('report-dark')), JSON.stringify(out.findings))
+    assert.ok(out.findings.some((f) => f.level === 'warn' && f.rule === 'scratch' && f.message.includes('report-light.failed.png')))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
