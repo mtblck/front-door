@@ -52,6 +52,21 @@ badges.
   its demo in the second paragraph. Only projects that host one can do it, so the rule is: link it if it
   exists, never invent one.
 
+## Two READMEs that had images and still needed loops (2026-12-06)
+
+Front Door 0.6 recommended nothing for either of these, because each already had an image near the top. Matt
+ran it on both and asked for recommendations whenever the images don't show the features.
+
+- **Collated** (mtblck/collated, a browser app): one hero, a light and dark screenshot of the workspace, then
+  14 bold-led features (arrange by dragging, straighten, live camera scan, fill and sign, redaction) with no
+  picture. Most are actions, which is what the sample's loop-per-feature projects show.
+- **Seedkin** (mtblck/seedkin, an avatar library): six animated SVG banners, one per style, that blink and
+  hover in place. The claims in its intro (same seed gives the same avatar, it reads at any size), its options
+  (look, frame, shape) and its Portraits section have no picture. The motion is idle, not the feature.
+
+`check-media.mjs` now names the lone hero in Collated and the missing Portraits picture in Seedkin; telling
+idle motion from a feature shown is left to the review.
+
 ## GitHub's own limits and behavior
 
 - Uploaded images and GIFs can be up to 10 MB; uploaded videos up to 10 MB on a free plan and 100 MB on a

@@ -73,10 +73,12 @@ Files next to this one:
    gives the other a clear second path.
 3. **Write the first screen** before anything else: name, tagline (category
    noun + difference, same as About), badges (3 to 6, live, linked), nav row,
-   hero media. If the media doesn't exist, say exactly what to capture and
-   offer to make it with the `media` skill (a hero image and a short loop per
-   feature, captured from the running app or drawn as an explainer). Don't
-   ship a placeholder.
+   hero media. Then judge the media against the features, even when the
+   README already has images: a lone hero, a logo, stills of actions, or a
+   feature with no picture all get a recommendation (`media` guidelines
+   section 1a). Say exactly what to capture or draw and offer to make it with
+   the `media` skill (a hero image and a short loop per feature, captured from
+   the running app or drawn as an explainer). Don't ship a placeholder.
 4. **Fill the rest of the template** in order. Delete optional sections that
    have nothing true to say. Link out to docs instead of copying them; keep the
    README near the length of the sample's median (165 lines) unless the README
@@ -131,7 +133,8 @@ against recent commits. Report first; the user accepts the fixes.
    questions instead.
 5. **Report**: the grade line, the findings that cost the most points, what
    the patch changes, and what needs the user (a new screenshot, a decision
-   on a section). If the README needs a restructure, not a patch, offer the
+   on a section). Always include the audit's Visuals lines: they aren't
+   scored, so an A can still need loops. Offer the `media` review for them. If the README needs a restructure, not a patch, offer the
    default mode.
 
 ## Sync
@@ -169,7 +172,8 @@ Keeps an existing README true after code changes; it doesn't restyle it.
 
 - `media` (this plugin) makes the hero image and the feature loops: captured
   from the running app, or drawn as explainers for projects with nothing to
-  film. In review mode, offer it when the first screen has no image.
+  film. In review and audit, offer its review whenever the visuals don't
+  show each feature, not only when the first screen has no image.
 
 - `repo-page` (this plugin) reviews and fixes what surrounds the README: the
   About text, website, topics, social preview, releases, community files and

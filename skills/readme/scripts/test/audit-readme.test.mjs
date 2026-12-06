@@ -170,3 +170,16 @@ test('a README that names the wrong project license is still a mismatch', () => 
   })
   assert.ok(rules(audit(dir)).includes('license-mismatch'))
 })
+
+test('visuals from the media checker are listed as recommendations and cost no points', () => {
+  const dir = repo({
+    'README.md': '# App\n\nTurns photos into one tidy PDF in the browser.\n\n![The app with six pages in a grid](shot.png)\n\n## Features\n\n- **Arrange** by dragging.\n- **Crop** any page.\n\n## Install\n\n```sh\nnpm install app\n```\n',
+    'package.json': '{"name":"app"}',
+  })
+  writeFileSync(join(dir, 'shot.png'), readFileSync(join(here, '..', '..', '..', 'media', 'scripts', 'test', 'fixtures', 'good', '.github', 'readme', 'hero.png')))
+  const r = audit(dir)
+  assert.deepEqual(r.visualSummary, { pictures: 1, loops: 0, features: 2 })
+  assert.ok(r.visuals.some((f) => f.rule === 'one-image'), JSON.stringify(r.visuals))
+  assert.ok(!r.findings.some((f) => f.rule === 'one-image'))
+  assert.match(run(dir), /Visuals \(recommended, not scored\)/)
+})

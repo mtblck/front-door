@@ -31,8 +31,12 @@ machine without them, say what to install (the scripts print it) and stop.
 
 ## Modes
 
-- **review**: run the checker, read the README's images against the guidelines, and report what is missing,
-  stale, too big or unreadable, ranked by what a visitor sees first. Change nothing.
+- **review**: run the checker, then judge what is there (guidelines section 1a): list the features the README
+  claims and the picture that shows each one, open every image, and report what to add (a loop for a feature
+  with none, including when the only image is the hero), replace (a logo, an old screen, a picture that shows
+  something else, idle motion under a feature about a change) or animate (a still where the feature is an
+  action), plus anything stale, too big or unreadable. Rank by what a visitor sees first. Having images is
+  never a reason to recommend nothing. Change nothing.
 - **plan**: the shot list in words, for the person to approve before anything is made (step 2).
 - **make** (default, after the plan): make everything in the plan and put it in the README.
 
@@ -55,7 +59,9 @@ machine without them, say what to install (the scripts print it) and stop.
 
 1. **Gather.** Read the README, CLAUDE.md, the manifest (`homepage`, `bin`, scripts), the docs, routes or
    commands, and any brand kit (`brand/`, a `brand.json`, the site's CSS). Find the demo link: the manifest's
-   `homepage`, the repo's website field, a deploy config. List the features the README claims.
+   `homepage`, the repo's website field, a deploy config. List the features the README claims, and run
+   `check-media.mjs` for the pictures already there and the section each sits in. Existing images are a
+   starting point, not a reason to stop: keep what shows its feature, and plan the rest (section 1a).
 2. **Plan, and show it.** For each feature: one sentence on what a visitor should see, the path (capture or
    explainer, guidelines section 2), and the frames that matter (start, action, result). Add the hero and the
    demo link. Cut features with nothing to see. Show the plan as a short list and get a yes before making
@@ -84,7 +90,8 @@ machine without them, say what to install (the scripts print it) and stop.
 
 ## Related skills
 
-- `readme` (this plugin) writes the README the media goes in, and flags missing media in review.
+- `readme` (this plugin) writes the README the media goes in, and lists this checker's recommendations in
+  review and audit, whether or not the README already has images.
 - `repo-page` (this plugin) can use the hero as the social preview (1280 by 640) and checks that the website
   field matches the demo link.
 - For a voiced launch or promo video, a video tool such as the Reelwright plugin fits better, if the person
