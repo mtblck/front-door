@@ -151,3 +151,22 @@ test('Python, Rust and Go requirements and names', () => {
   assert.deepEqual(rules(rs, 'accuracy'), ['requirement'])
   assert.ok(rs.patch.includes('+Needs Rust 1.77 or later.'))
 })
+
+test('a License paragraph naming other packages\' licenses is not a mismatch', () => {
+  const dir = repo({
+    'README.md': '# tool\n\nA tool.\n\n## License\n\nMIT. SVGO is MIT. Potrace\n(GPL) and the `@imgly` packages (AGPL) are deliberately not used.\n',
+    'package.json': { name: 'tool', license: 'MIT' },
+    'LICENSE': 'MIT License\n',
+  })
+  const r = audit(dir)
+  assert.ok(!rules(r).includes('license-mismatch'))
+})
+
+test('a README that names the wrong project license is still a mismatch', () => {
+  const dir = repo({
+    'README.md': '# tool\n\nA tool.\n\n## License\n\nGPL-3.0.\n',
+    'package.json': { name: 'tool', license: 'MIT' },
+    'LICENSE': 'MIT License\n',
+  })
+  assert.ok(rules(audit(dir)).includes('license-mismatch'))
+})

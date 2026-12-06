@@ -282,13 +282,24 @@ export function audit(target = '.', opts = {}) {
     const scan = []
     if (span) for (let i = span[0]; i < span[1] - 1; i++) scan.push(i)
     prose.forEach((l, i) => { if (/licen[cs]ed? (under|as)|license:\s/i.test(l) && !scan.includes(i)) scan.push(i) })
+    // A line is read with the rest of its paragraph: a wrapped sentence can name the project's
+    // license on one line and another package's on the next.
+    const paragraph = (i) => {
+      let a = i, b = i
+      while (a > 0 && prose[a - 1]?.trim()) a--
+      while (b < prose.length - 1 && prose[b + 1]?.trim()) b++
+      return prose.slice(a, b + 1).join(' ')
+    }
     for (const i of scan) {
       const l = prose[i]
       if (!l) continue
       const named = LICENSES.filter(([, re]) => re.test(l)).map(([id]) => id)
       if (!named.length || named.some((id) => facts.licenses.has(id))) continue
-      // Other licenses for brand assets, fonts or vendored code are exceptions, not the project license.
-      if (/brand|logo|font|asset|vendor|third[- ]party|docs?\b|content|image|icon|model|weights/i.test(l)) continue
+      const para = paragraph(i)
+      // Other licenses for brand assets, fonts, dependencies or code the project avoids are exceptions, not the project license.
+      const other = /brand|logo|font|asset|vendor|third[- ]party|docs?\b|content|image|icon|model|weights|packages?\b|librar(y|ies)|dependenc|not used|deliberately|avoid|benchmark/i
+      if (other.test(l) || other.test(para)) continue
+      if (LICENSES.some(([id, re]) => facts.licenses.has(id) && re.test(para))) continue
       const want = [...facts.licenses]
       const re = LICENSES.find(([id]) => id === named[0])[1]
       const m = l.match(re)
