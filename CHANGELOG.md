@@ -9,6 +9,8 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
 ### Added
 
 - `media` skill: makes a README's hero image, one short looping GIF per feature and the link to try it. Features
@@ -90,7 +92,8 @@ version with the date and bumps `plugin.json` to match.
   alt text, badge count and kind, first code block position, oversize media, dark-mode logos, the 500 KiB limit,
   unproven adjectives and community files.
 
-[Unreleased]: https://github.com/mtblck/front-door/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/mtblck/front-door/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/mtblck/front-door/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/mtblck/front-door/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mtblck/front-door/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mtblck/front-door/compare/v0.1.0...v0.2.0
