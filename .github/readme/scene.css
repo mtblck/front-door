@@ -1,0 +1,52 @@
+/* Shared look for Front Door's README scenes. Render one with:
+   node skills/media/scripts/render.mjs .github/readme/<scene>.html */
+@font-face { font-family: Nunito; font-weight: 600; src: url(fonts/nunito-latin-600-normal.woff2) }
+@font-face { font-family: Nunito; font-weight: 700; src: url(fonts/nunito-latin-700-normal.woff2) }
+@font-face { font-family: Nunito; font-weight: 800; src: url(fonts/nunito-latin-800-normal.woff2) }
+@font-face { font-family: Mono; font-weight: 500; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) }
+:root {
+  --green: #1d5c4b; --green-2: #2f7a64; --tint: #dcefe7;
+  --coral: #f0704f; --coral-t: #fde3da;
+  --amber: #e0a526; --amber-t: #fbefd2;
+  --paper: #f6f3ea; --ink: #1b2a25; --muted: #7d7a6b; --line: #e9e6dc; --edge: #d9d4c5;
+  --term: #17241f; --term-ink: #cfe3da; --term-ok: #7fc6ab;
+}
+* { box-sizing: border-box; margin: 0 }
+html, body { width: 800px; height: 450px; overflow: hidden }
+body { background: var(--paper); font-family: Nunito, sans-serif; color: var(--ink); position: relative }
+.all { position: absolute; inset: 0 }
+.cap { position: absolute; left: 40px; top: 28px; font-weight: 800; font-size: 22px; letter-spacing: -.2px }
+.cap b { color: var(--coral) }
+.cap code { font: 500 19px Mono; color: var(--green) }
+.sub { position: absolute; left: 40px; top: 59px; font-weight: 600; font-size: 14px; color: var(--muted) }
+.card { position: absolute; background: #fff; border-radius: 18px; padding: 20px 22px; overflow: hidden;
+  box-shadow: 0 1px 0 var(--edge), 0 10px 30px -12px rgba(27, 42, 37, .25) }
+.bar { height: 10px; border-radius: 5px; background: var(--line); margin-bottom: 10px }
+.ib { display: inline-block; vertical-align: middle; margin-bottom: 0 }
+.label { font-weight: 800; font-size: 13px; color: var(--muted); margin-bottom: 8px }
+.term { position: absolute; background: var(--term); color: var(--term-ink); border-radius: 18px; padding: 16px 18px;
+  font: 500 12.5px/1.8 Mono, monospace; overflow: hidden }
+.term .dots { display: flex; gap: 6px; margin-bottom: 10px }
+.term .dots i { width: 10px; height: 10px; border-radius: 50%; background: #33453e }
+.term .p { color: var(--term-ok) }
+.typed { white-space: nowrap; overflow: hidden; width: 0 }
+.line { white-space: nowrap; opacity: 0 }
+.line .t { display: inline-block; width: 44px }
+.line.e .t { color: var(--coral) } .line.w .t { color: var(--amber) } .line.i .t { color: #8fb3a6 }
+.ok { color: var(--term-ok) }
+.pin { position: absolute; width: 22px; height: 22px; border-radius: 50%; color: #fff; font: 800 13px/22px Nunito;
+  text-align: center; transform: scale(0); background: var(--coral) }
+.pin.w { background: var(--amber) }
+.pin b, .pin s { position: absolute; inset: 0; text-decoration: none; font-weight: 800 }
+.pin s { opacity: 0 }
+.pill { position: absolute; background: var(--green); color: #fff; font: 800 14px Nunito; padding: 6px 14px;
+  border-radius: 999px; white-space: nowrap; transform: scale(0) }
+.chip { display: inline-block; font: 700 12px/1 Nunito; padding: 5px 9px; border-radius: 999px; background: var(--tint);
+  color: var(--green); margin: 0 4px 6px 0 }
+@keyframes pop { 0% { transform: scale(0) } 70% { transform: scale(1.2) } 100% { transform: scale(1) } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fadeout { to { opacity: 0 } }
+@keyframes dim { to { opacity: .3; text-decoration: line-through } }
+@keyframes good { to { background: var(--green) } }
+@keyframes out { to { opacity: 0 } }
