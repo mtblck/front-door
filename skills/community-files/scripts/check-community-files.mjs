@@ -75,17 +75,28 @@ if (files.security) {
 
 // Commands in CONTRIBUTING must exist.
 if (files.contributing) {
-  const text = read(files.contributing)
-  let scripts = null
-  const pkgPath = join(root, 'package.json')
-  if (existsSync(pkgPath)) { try { scripts = JSON.parse(read(pkgPath)).scripts ?? {} } catch { scripts = null } }
-  if (scripts) {
+  // Wrapped prose lines are joined, so a command split across two lines reads whole.
+  const text = read(files.contributing).replace(/([^\n])\n(?=[^\n#>*|`-])/g, '$1 ')
+  const scriptsIn = (dir) => {
+    const p = join(dir, 'package.json')
+    if (!existsSync(p)) return null
+    try { return JSON.parse(read(p)).scripts ?? {} } catch { return null }
+  }
+  const rootScripts = scriptsIn(root)
+  if (rootScripts) {
     const seen = new Set()
-    for (const m of text.matchAll(/\b(?:npm|pnpm|yarn|bun)\s+(?:run\s+([\w:.-]+)|(test|start)\b)/g)) {
+    for (const m of text.matchAll(/\b(?:npm|pnpm|yarn|bun)\s+(?:run\s+([\w:.-]+)|(test|start)\b)([^\n`;&|]*)/g)) {
       const name = m[1] ?? m[2]
-      if (seen.has(name)) continue
-      seen.add(name)
-      if (!(name in scripts)) add('warn', 'command', `Runs "${m[0]}", but package.json has no "${name}" script`, files.contributing)
+      // A workspace or folder flag runs the script from another package.json.
+      const ws = m[3].match(/(?:^|\s)(?:-w|--workspace|-C|--dir|--prefix|--cwd)(?:=|\s+)(\S+)/)
+      if (/(?:^|\s)(?:--filter|-F|--workspaces|-ws)\b/.test(m[3])) continue
+      const where = ws ? ws[1] : '.'
+      const key = `${where}:${name}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      const scripts = ws ? scriptsIn(join(root, ws[1])) : rootScripts
+      if (!scripts) continue // a workspace named by package name, not path: can't tell
+      if (!(name in scripts)) add('warn', 'command', `Runs "${m[0].trim()}", but ${ws ? ws[1] + '/' : ''}package.json has no "${name}" script`, files.contributing)
     }
   }
 }

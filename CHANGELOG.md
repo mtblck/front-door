@@ -9,6 +9,15 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Fixed
+
+- `audit-readme.mjs` no longer reports a license mismatch, or patches it to the wrong license, when a License
+  paragraph names the licenses of packages the project avoids or depends on across a wrapped line ("Potrace
+  (GPL) and the `@imgly` packages (AGPL) are deliberately not used"). (#16)
+- `check-community-files.mjs` checks a CONTRIBUTING command run in a workspace (`npm run check -w packages/x`,
+  `--prefix`, `-C`) against that package's scripts, and reads a command wrapped across two lines whole,
+  instead of warning that the root package.json lacks the script. (#16)
+
 ## [0.5.0] - 2026-12-06
 
 ### Added

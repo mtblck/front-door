@@ -64,3 +64,16 @@ test('the shipped templates are well formed: only their placeholders are flagged
   assert.deepEqual(structural, [])
   assert.ok(r.findings.some((f) => f.rule === 'placeholder'))
 })
+
+test('CONTRIBUTING commands run in a workspace are checked against that package', async () => {
+  const { writeFileSync } = await import('node:fs')
+  const dir = mkdtempSync(join(tmpdir(), 'fd-cf-ws-'))
+  mkdirSync(join(dir, 'packages', 'lib'), { recursive: true })
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'vitest' } }))
+  writeFileSync(join(dir, 'packages', 'lib', 'package.json'), JSON.stringify({ scripts: { check: 'publint' } }))
+  writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n\nRun `npm test`. `npm run check -w\npackages/lib` checks the package; `npm run lint -w packages/lib` lints it.\n')
+  const r = run(dir)
+  const cmds = r.findings.filter((f) => f.rule === 'command').map((f) => f.message)
+  assert.ok(!cmds.some((m) => /"check"/.test(m)), cmds.join('\n'))
+  assert.ok(cmds.some((m) => /packages\/lib\/package\.json has no "lint"/.test(m)), cmds.join('\n'))
+})
