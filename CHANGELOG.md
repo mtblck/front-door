@@ -16,15 +16,15 @@ version with the date and bumps `plugin.json` to match.
   listed feature, a set of stills with nothing moving gets "animate the ones that are actions", a feature
   section with no picture beside siblings that have one is named, and a README whose only images are logos
   is told nothing shows the project. Its text output lists every picture with its section and kind, and the
-  features the README claims. (#PR)
+  features the README claims. (#20)
 - `readme audit` prints a **Visuals** block from the media checker. It isn't scored, so grades don't change.
-  (#PR)
+  (#20)
 
 ### Fixed
 
 - `check-media.mjs` reads SVGs: one with CSS keyframes or SMIL animation counts as moving, and the loop
   length, loop flag, resolution and source rules no longer apply to it. Light and dark images in one
-  `<picture>` count as one picture. (#PR)
+  `<picture>` count as one picture. (#20)
 
 ## [0.6.0] - 2026-12-06
 
