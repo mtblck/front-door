@@ -9,8 +9,18 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- `capture.mjs` shot lists take `drag` (press on an element and move it by `dx`/`dy`: sliders, split handles,
+  canvases) and `fill` (set an input's value without typing, such as a color picker, scrolling it into view
+  first). (#17)
+
 ### Fixed
 
+- `capture.mjs` draws its cursor from pointer events, so it follows drags in apps that call `preventDefault`
+  on `pointerdown` instead of freezing where the drag began. (#17)
+- A failed shot no longer crashes the whole run: the recorder stops before the page closes, and the other
+  shots still render. (#17)
 - `audit-readme.mjs` no longer reports a license mismatch, or patches it to the wrong license, when a License
   paragraph names the licenses of packages the project avoids or depends on across a wrapped line ("Potrace
   (GPL) and the `@imgly` packages (AGPL) are deliberately not used"). (#16)

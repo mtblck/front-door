@@ -86,7 +86,9 @@ something that happens on a server.
 ```
 
 Steps: `goto`, `click`, `hover`, `type` (with `text`, typed at `delay` ms a key), `press` (a key),
-`scroll` (pixels), `waitFor` (a selector), each with an optional `wait` after. `crop` is a selector or
+`scroll` (pixels), `drag` (a selector, moved by `dx` and `dy` pixels over `steps` mouse moves, default 30),
+`fill` (a selector and its `value`, set without typing, for a color picker or another input with no keyboard
+path), `waitFor` (a selector), each with an optional `wait` after. `crop` is a selector or
 `{ "x", "y", "width", "height" }`, measured at the end of the shot; `pad` defaults to 16. A shot that fails
 leaves `<name>.failed.png` showing where it stopped.
 
