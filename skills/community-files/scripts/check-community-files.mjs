@@ -57,7 +57,9 @@ for (const p of templates) allText.push([p, read(p)])
 
 for (const [p, text] of allText) {
   if (/\{\{[^}]+\}\}/.test(text)) add('error', 'placeholder', 'Unfilled template placeholder', p)
-  if (/\[INSERT [A-Z ]+\]/.test(text)) add('error', 'placeholder', `Unfilled placeholder ${text.match(/\[INSERT [A-Z ]+\]/)[0]}`, p)
+  // Contributor Covenant placeholders: 2.x uses [INSERT CONTACT METHOD], 3.0 uses [NOTE: ...].
+  for (const cov of text.matchAll(/\[INSERT [A-Z ]+\]|\[NOTE: [^\]]{0,60}/g))
+    add('error', 'placeholder', `Unfilled placeholder ${cov[0].length > 40 ? cov[0].slice(0, 40) + '…' : cov[0]}`, p)
   if (/\b(TODO|TBD|lorem ipsum)\b/i.test(text)) add('warn', 'unfinished', 'Unfinished text (TODO, TBD or lorem ipsum)', p)
 }
 

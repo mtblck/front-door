@@ -53,8 +53,13 @@ only for what you'll read), `guidelines.md` words it as advice.
 - [Contributor Covenant](https://www.contributor-covenant.org/) links
   [version 3.0](https://www.contributor-covenant.org/version/3/0) as its latest.
   Adopters provide reporting details in its builder, which is where the contact
-  method goes. The site doesn't state the license of the text, so this plugin
-  doesn't bundle it; the skill has the user download it.
+  method goes. The 3.0 source,
+  [`content/version/3/0/code_of_conduct.md`](https://raw.githubusercontent.com/EthicalSource/contributor_covenant/release/content/version/3/0/code_of_conduct.md)
+  in EthicalSource/contributor_covenant, has two placeholders,
+  `[NOTE: describe your means of reporting here.]` and an enforcement note,
+  and its Attribution section says the text is licensed under CC BY-SA 4.0.
+  This plugin keeps its own files MIT, so it fetches the text rather than
+  bundling it.
 
 ## AI agents and issue text
 

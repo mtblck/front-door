@@ -16,7 +16,8 @@ Files next to this one:
 - `references/guidelines.md`: the rules and the checklist. Read it first, every time.
 - `references/research.md`: GitHub's docs and the other sources behind each rule.
 - `templates/`: fill-in CONTRIBUTING, SECURITY, SUPPORT, PR template, and bug,
-  feature and `config.yml` issue files. No code of conduct: see step 4.
+  feature and `config.yml` issue files. The code of conduct is fetched, not
+  bundled: see step 4.
 - `scripts/check-community-files.mjs`: zero-dependency checker
   (`node <path>/scripts/check-community-files.mjs <repo dir>`).
 
@@ -57,9 +58,13 @@ Files next to this one:
    from step 1's facts, delete optional lines with nothing true to say, delete
    the template comments. Put new files where the repo keeps the others
    (default: CONTRIBUTING and SECURITY in the root, the rest in `.github/`).
-4. **Code of conduct**: only if the user wants one. Have them build
-   Contributor Covenant 3.0 at contributor-covenant.org with their reporting
-   contact, or download it and fill in the contact. Don't write one from memory.
+4. **Code of conduct**: only if the user wants one, and only with a reporting
+   contact they give you (it will be public). Fetch Contributor Covenant 3.0
+   from its source,
+   `https://raw.githubusercontent.com/EthicalSource/contributor_covenant/release/content/version/3/0/code_of_conduct.md`,
+   drop the `+++` front matter, replace the reporting `[NOTE: …]` with the
+   contact, and remove or rewrite the enforcement `[NOTE: …]`. Keep the
+   Attribution section: the text is CC BY-SA 4.0. Don't write one from memory.
 5. **Agent workflows**: if a workflow runs an AI agent on `issues`,
    `issue_comment`, `discussion_comment`, `pull_request_target` or review
    events with no author check, propose the guard, for example

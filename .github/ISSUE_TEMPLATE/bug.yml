@@ -1,0 +1,39 @@
+name: Bug report
+description: A skill or checker does something wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For a security problem, don't use this form: see SECURITY.md.
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options:
+        - readme
+        - repo-page
+        - community-files
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you ran or asked for, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The README, repo or file that shows it (a link or the smallest copy), and the checker output if there is one.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Front Door version
+      description: The version in `/plugin`, or the release you installed.
+    validations:
+      required: true

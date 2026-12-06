@@ -141,7 +141,9 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
 
 ## Contributing
 
-Changes to a rule should come with the evidence for it.
+Changes to a rule should come with the evidence for it. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for what a pull request needs, and
+[SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
 ```bash
 git clone https://github.com/mtblck/front-door

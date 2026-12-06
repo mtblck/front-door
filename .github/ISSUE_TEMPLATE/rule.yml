@@ -1,0 +1,22 @@
+name: Rule or check suggestion
+description: Suggest a new rule, a change to one, or a new check
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What visitors run into
+      description: The problem a README, repo page or community file causes today.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Platform docs, or what widely used projects do, with links. Rules need evidence to be added.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The rule or check you have in mind

@@ -41,6 +41,7 @@ test('problems in community files are each reported', () => {
   assert.ok(has('issue-form', /needs attributes\.label/))
   assert.ok(has('issue-form', /id "steps taken"/))
   assert.ok(has('placeholder', /INSERT CONTACT METHOD/))
+  assert.ok(has('placeholder', /\[NOTE: describe your means/))
   assert.ok(has('duplicate', /CONTRIBUTING\.md exists in 2 places/))
   assert.ok(has('issue-config', /no about/))
   assert.ok(has('issue-config', /isn't an absolute/))
