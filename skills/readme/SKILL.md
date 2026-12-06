@@ -21,9 +21,8 @@ Files next to this one:
 ## Modes
 
 - **review**: report only. Run the checker, read the README against the
-  checklist, check the repo page around it (step 1's repo facts), and return
-  findings ranked by what a first-time visitor would notice first, each with
-  the fix. Change nothing.
+  checklist, and return findings ranked by what a first-time visitor would
+  notice first, each with the fix. Change nothing.
 - **write** (no README, or Matt asks for a rewrite): fill the template from the
   repo's facts.
 - **default (improve)**: keep what's accurate and specific, restructure it into
@@ -52,25 +51,8 @@ Files next to this one:
    LICENSE and any other license files, CONTRIBUTING, SECURITY,
    CODE_OF_CONDUCT, CHANGELOG or Releases, `docs/`, the docs site, and existing
    media (`.github/assets/`, `docs/assets/`, `brand/`). Note the registry page
-   if published, and the manifest's registry fields (`description`,
-   `keywords`, `repository`, `homepage`; `[project.urls]` in `pyproject.toml`;
-   `categories` in `Cargo.toml`).
-
-   **Repo facts**, when `gh` can reach the repo:
-   - `gh api repos/<owner>/<repo>`: description, homepage, topics, `archived`,
-     `pushed_at`.
-   - `gh api repos/<owner>/<repo>/releases/latest`: tag and `published_at`
-     (a 404 means no releases).
-   - `gh api repos/<owner>/<repo>/community/profile` (not for forks):
-     `health_percentage` and which of README, LICENSE, CONTRIBUTING,
-     CODE_OF_CONDUCT and the issue and PR templates exist.
-
-   Flag an empty or different About description, no website or topics, no
-   release or a last release far older than the last push, missing community
-   files, and a manifest `description` that doesn't match the tagline. These
-   are findings in review mode and proposals in the other modes; never change
-   them without Matt's go. If `gh` can't reach the repo, say so and review the
-   README alone.
+   if published. `gh api repos/<owner>/<repo>` gives description, homepage,
+   topics and latest release when the repo is in scope.
 2. **Pick the shape**: library, CLI, app, or monorepo with several of these.
    The template's top comment says what changes per shape. A project that is
    both an app and a package leads with whichever most visitors come for, and
@@ -87,7 +69,7 @@ Files next to this one:
 5. **Run the checker** and fix every `error` and `warn`; read each `info` and
    fix or consciously keep it. A `command` warning means a snippet names a
    script, make target or file the repo doesn't have: fix the snippet, not
-   the repo. A `manifest` note goes in the proposals list. Run every code snippet you added, or say which
+   the repo. Run every code snippet you added, or say which
    ones you couldn't run.
 6. **Look at it rendered.** Push the branch and screenshot its README on
    github.com in light and dark themes and at phone width (Playwright, or the
@@ -98,8 +80,7 @@ Files next to this one:
    alerts and `<picture>`.
 7. **Deliver**: a draft PR with the README change, a short before/after of the
    first screen (screenshots when you have them), the checker output, and the
-   proposed About/topics/social-preview values, plus any manifest fields and
-   community files to add, as a list for Matt to approve.
+   proposed About/topics/social-preview values as a list for Matt to approve.
 
 ## Related skills
 

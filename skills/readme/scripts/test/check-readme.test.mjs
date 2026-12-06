@@ -49,10 +49,6 @@ test('commands name scripts, make targets and files that exist', () => {
   assert.ok(r.findings.every((f) => f.level !== 'error'))
 })
 
-test('a package.json without registry fields gets a manifest note', () => {
-  const r = run('commands')
-  const m = r.findings.find((f) => f.rule === 'manifest')
-  assert.equal(m?.level, 'info')
-  assert.match(m.message, /description, repository, homepage, keywords/)
-  assert.ok(!run('good').findings.some((f) => f.rule === 'manifest' || f.rule === 'command'))
+test('a clean README has no command findings', () => {
+  assert.ok(!run('good').findings.some((f) => f.rule === 'command'))
 })

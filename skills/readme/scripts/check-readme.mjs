@@ -260,40 +260,6 @@ const repoRoot = ['.github', 'docs'].includes(basename(root)) ? dirname(root) : 
   })
 }
 
-// Package manifests: the registry page is a second front door.
-{
-  const missing = (name, fields) => fields.length &&
-    add('info', 'manifest', `${name} has no ${fields.join(', ')}; the registry page and its search use them`)
-  const pkgPath = join(repoRoot, 'package.json')
-  if (existsSync(pkgPath)) {
-    let pkg = null
-    try { pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) } catch { add('info', 'manifest', 'package.json is not valid JSON') }
-    if (pkg && !pkg.private) missing('package.json', ['description', 'repository', 'homepage', 'keywords'].filter((f) => !pkg[f] || (Array.isArray(pkg[f]) && !pkg[f].length)))
-  }
-  // TOML is read with line patterns, not a parser: enough to see whether a key is set in a section.
-  const section = (src, name) => {
-    const m = src.match(new RegExp(`^\\[${name.replace('.', '\\.')}\\]\\s*$([\\s\\S]*?)(?=^\\[|(?![\\s\\S]))`, 'm'))
-    return m ? m[1] : null
-  }
-  const hasKey = (body, key) => new RegExp(`^${key}\\s*=|^${key}\\.`, 'm').test(body)
-  const pyPath = join(repoRoot, 'pyproject.toml')
-  if (existsSync(pyPath)) {
-    const src = readFileSync(pyPath, 'utf8')
-    const project = section(src, 'project')
-    if (project !== null) {
-      const fields = ['description', 'keywords'].filter((k) => !hasKey(project, k))
-      if (!hasKey(project, 'urls') && section(src, 'project.urls') === null) fields.push('[project.urls]')
-      missing('pyproject.toml', fields)
-    }
-  }
-  const cargoPath = join(repoRoot, 'Cargo.toml')
-  if (existsSync(cargoPath)) {
-    const pkg = section(readFileSync(cargoPath, 'utf8'), 'package')
-    if (pkg !== null && !/^publish\s*=\s*false/m.test(pkg))
-      missing('Cargo.toml', ['description', 'repository', 'keywords', 'categories'].filter((k) => !hasKey(pkg, k)))
-  }
-}
-
 // Sections and community files.
 const has = (re) => headings.some((h) => re.test(h.text)) || re.test(text)
 if (!has(/licen[cs]e/i)) add('warn', 'license', 'No license mention')

@@ -2,8 +2,7 @@
 
 How to write a README that makes a stranger trust a project in the first
 screen. Each rule comes from what widely used projects do (`research.md`) or
-from GitHub's and the package registries' own documentation (linked at the
-end of `research.md`). Rules are ordered the way a visitor reads.
+from GitHub's own documentation. Rules are ordered the way a visitor reads.
 
 The test for every line: **would a skeptical developer, landing here from a
 search result, believe it and know what to do next?**
@@ -209,26 +208,6 @@ the ones that exist; don't link files that don't.
   PNG/JPG/GIF under 1 MB. A transparent PNG can look wrong on some platforms;
   use a solid background if unsure. It's what Slack, X and iMessage show.
 - **Releases** with notes, so the sidebar shows a recent version and date.
-- **Community profile:** GitHub's community profile API
-  (`GET /repos/{owner}/{repo}/community/profile`, not for forks) reports which
-  of README, LICENSE, CONTRIBUTING, CODE_OF_CONDUCT and the issue and PR
-  templates exist, with a health percentage. Use it in a review to list what's
-  missing; propose those files, don't write them unasked.
-- **Package registry metadata.** If the project is published, its registry
-  page is a second front door, built from the manifest, not the README:
-  - npm (`package.json`): `description` and `keywords` feed `npm search`;
-    `repository` lets `npm repo` find the code; set `homepage` and `bugs` too.
-  - PyPI (`pyproject.toml`): `description` is the one-line summary at the top
-    of the project page, `keywords` show as tags, and `[project.urls]` are
-    listed on the page in table order (repository URLs can show as verified).
-  - crates.io (`Cargo.toml`): `description` is required and shown with the
-    crate; `repository`, up to 5 `keywords` (20 characters each) and up to 5
-    `categories` from crates.io's list. Set `homepage` only for a site other
-    than the repo or API docs.
-
-  Use the README tagline (and the About description) as the manifest
-  `description`, so search results, the registry page and GitHub say the same
-  thing.
 - Pin a "Start here" or roadmap issue/discussion if the project gets many
   first-time questions.
 
@@ -251,5 +230,3 @@ the ones that exist; don't link files that don't.
 - [ ] Every link and relative path resolves; every snippet runs
 - [ ] About, topics, website and social preview set
 - [ ] Every command in a shell block names a script, target or file that exists
-- [ ] Community profile files present or proposed
-- [ ] Manifest description, repository, homepage and keywords match the README
