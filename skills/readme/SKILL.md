@@ -1,7 +1,7 @@
 ---
 name: readme
-description: Write, rewrite or review a GitHub README (the repo's landing page) so it looks professional and earns trust - hero, badges, demo media, install and quick start, proof, limits, signs of maintenance, docs links - from what widely used open-source projects do. Use when asked to write, improve, review or "make professional" a README, when a repo's front door needs work before a launch, or to check whether committed code changes left the README out of date (sync).
-argument-hint: "[review | write | sync [since-ref]] [path to README] (default: improve the repo's README)"
+description: Write, rewrite, grade or review a GitHub README (the repo's landing page) so it looks professional and earns trust - hero, badges, demo media, install and quick start, proof, limits, signs of maintenance, docs links - from what widely used open-source projects do. Use when asked to write, improve, review, grade or "make professional" a README, when a repo's front door needs work before a launch, to check whether a README still matches the code (audit), or whether committed code changes left it out of date (sync).
+argument-hint: "[audit | review | write | sync [since-ref]] [path to README] (default: improve the repo's README)"
 ---
 
 # README
@@ -17,12 +17,18 @@ Files next to this one:
 - `references/research.md`: the 49-README sample behind the rules, with
   examples to point at. Read it when you need to justify a choice.
 - `scripts/check-readme.mjs`: zero-dependency checker (`node <path>/scripts/check-readme.mjs README.md`).
+- `scripts/audit-readme.mjs`: grades the README against the sample and checks
+  what it says against the repo as it is now; `--patch` prints the fixes the
+  repo settles on its own (`node <path>/scripts/audit-readme.mjs . [--json | --patch]`).
 - `scripts/check-readme-drift.mjs`: lists committed changes the README may not
   reflect yet (`node <path>/scripts/check-readme-drift.mjs . [--since <ref>]`).
   The plugin's post-commit hook runs it on each commit Claude makes.
 
 ## Modes
 
+- **audit**: grade an existing README and propose fixes as a patch. See
+  "Audit" below. Use it when asked how good a README is, whether it still
+  matches the code, or to clean up a README nobody has touched in a while.
 - **review**: report only. Run the checker, read the README against the
   checklist, and return findings ranked by what a first-time visitor would
   notice first, each with the fix. Change nothing.
@@ -90,6 +96,43 @@ Files next to this one:
 7. **Deliver**: a draft PR with the README change, a short before/after of the
    first screen (screenshots when you have them), the checker output, and the
    new tagline, so `repo-page` can match the About text and manifest to it.
+
+## Audit
+
+Grades a README and checks it against the whole repo as it is now, not only
+against recent commits. Report first; the user accepts the fixes.
+
+1. **Run the audit.** `audit-readme.mjs <repo>` scores five parts (first
+   screen, length, sections and their order, matches the code, writing and
+   proof) and the README overall, A to F, and lists every point taken off with
+   its line. The weights and bands are in `references/guidelines.md`, "Grading".
+   It runs `check-readme.mjs` itself.
+2. **Check each "Matches the code" finding.** It compares the install name,
+   registry and CI badges, stated Node, Python, Rust or Go versions, the
+   license, paths in inline code, the project's own environment variables, CLI
+   flags passed to the project's commands, and `/plugin:skill` commands with
+   the manifests, LICENSE, workflows, source and skills. Open the file it
+   names before you trust a finding: a flag may be passed through to another
+   tool, a variable may belong to an integration.
+3. **Read for what a script can't see.** Behavior the README describes that
+   the code no longer does (a default, an output format, a subcommand built
+   from a table), features listed that are gone, features shipped that are
+   missing, screenshots of an old UI. Skim the entry points and `--help`
+   output (run it if the project builds quickly). If the history line shows
+   many commits since the README changed, run `check-readme-drift.mjs --since
+   <sha>` for the changed files too.
+4. **Propose fixes as a patch.** Start from `audit-readme.mjs <repo> --patch`
+   (one-line fixes the repo settles: package name, versions, license, badge
+   names, moved files). Add your own edits for the rest in the same
+   working tree, keep the README's voice, and don't add sections with nothing
+   true to say. Deliver `git diff` as a `.patch` file, or a draft PR if the
+   user asked for one, with the grade before and after (re-run the audit on
+   the patched copy). Leave out fixes you're unsure of and list them as
+   questions instead.
+5. **Report**: the grade line, the findings that cost the most points, what
+   the patch changes, and what needs the user (a new screenshot, a decision
+   on a section). If the README needs a restructure, not a patch, offer the
+   default mode.
 
 ## Sync
 

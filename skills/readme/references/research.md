@@ -119,3 +119,30 @@ Behind the "keep it true after each change" rule and the `sync` mode. Read on
   script, make target or file the repo no longer has. It reports the changed
   file and the README section; deciding whether the README needs an edit stays
   with the person or Claude reading the diff.
+
+## Trying the audit
+
+Behind the "Grading" weights and what the audit leaves out. Run on
+2026-12-06 over 32 READMEs at their default branch: 27 public projects (Rich,
+ripgrep, fd, hyperfine, zoxide, lazygit, chalk, execa, commander.js, yargs,
+express, hono, zustand, Click, Flask, Requests, request, nvm, HTTPie,
+Create React App, Lerna, gulp, Bower, CoffeeScript, Vercel's serve and pkg,
+tldr-node-client) and 5 of the author's own plugin repos.
+
+- Scores ran from 77 to 99, median 92 (22 A, 9 B, 1 C). Widely used projects
+  mostly grade A or B; the grade separates them by first screen and length,
+  which is where they differ.
+- One clear drift in a public project: Rich's README said "Rich requires
+  Python 3.8 or later" while its `pyproject.toml` had `requires-python =
+  ">=3.10"`. The audit's patch changes the line to 3.10.
+- First runs showed what to leave out, and the rules were narrowed to match:
+  installs of other tools (nvm's README runs `npx nvmrc` and `npm install -g
+  grunt`), other tools' environment variables (`FZF_DEFAULT_COMMAND` in fd,
+  `NVM_AUTO_USE` from zsh-nvm), versions mentioned in passing ("in node 0.12+"
+  in request), registry links to other packages, destination paths in another
+  repo, and relative links that climb above the repo (lazygit's
+  `../assets/…` images on an assets branch and `../../releases`), which GitHub
+  resolves as github.com URLs.
+- What's left that needs a person: nvm passes `--shared-zlib` through to
+  Node's build, which the flag rule can't tell from a removed flag; the
+  finding says so.
