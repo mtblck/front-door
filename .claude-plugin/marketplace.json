@@ -5,13 +5,13 @@
     "url": "https://github.com/mtblck"
   },
   "metadata": {
-    "description": "Front Door: GitHub READMEs that read as trustworthy landing pages, checked against what widely used projects do."
+    "description": "Front Door: the README, About text, topics, releases, community files and registry page a visitor sees before cloning, checked against what widely used projects and the platforms' own docs say."
   },
   "plugins": [
     {
       "name": "front-door",
       "source": "./",
-      "description": "readme: write, rewrite or review a README (hero, badges, demo, quick start, proof, limits, signs of maintenance) from guidelines, a fill-in template and a zero-dependency checker.",
+      "description": "readme: write, rewrite or review a README from guidelines, a fill-in template and a zero-dependency checker. repo-page: review and fix the About text, website, topics, social preview, releases, community files and registry page to match it.",
       "category": "productivity"
     }
   ]

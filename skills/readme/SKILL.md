@@ -51,8 +51,9 @@ Files next to this one:
    LICENSE and any other license files, CONTRIBUTING, SECURITY,
    CODE_OF_CONDUCT, CHANGELOG or Releases, `docs/`, the docs site, and existing
    media (`.github/assets/`, `docs/assets/`, `brand/`). Note the registry page
-   if published. `gh api repos/<owner>/<repo>` gives description, homepage,
-   topics and latest release when the repo is in scope.
+   if published. The About text, topics, releases, community files and the
+   registry page belong to the `repo-page` skill in this plugin; in review
+   mode, offer to run it after the README.
 2. **Pick the shape**: library, CLI, app, or monorepo with several of these.
    The template's top comment says what changes per shape. A project that is
    both an app and a package leads with whichever most visitors come for, and
@@ -61,7 +62,8 @@ Files next to this one:
    noun + difference, same as About), badges (3 to 6, live, linked), nav row,
    hero media. If the media doesn't exist, say exactly what to capture and
    offer to make it (a Playwright screenshot at deviceScaleFactor 2; a terminal
-   recording; `cover-art` or `logowright` for art). Don't ship a placeholder.
+   recording; a logo or illustration made for the project). Don't ship a
+   placeholder.
 4. **Fill the rest of the template** in order. Delete optional sections that
    have nothing true to say. Link out to docs instead of copying them; keep the
    README near the length of the sample's median (165 lines) unless the README
@@ -80,12 +82,10 @@ Files next to this one:
    alerts and `<picture>`.
 7. **Deliver**: a draft PR with the README change, a short before/after of the
    first screen (screenshots when you have them), the checker output, and the
-   proposed About/topics/social-preview values as a list for Matt to approve.
+   new tagline, so `repo-page` can match the About text and manifest to it.
 
 ## Related skills
 
-- `maintenance:docs-check` checks that README claims still match the code
-  later; run it after a big rewrite.
-- `repo-setup` creates a first README for a new repo; use this skill to make
-  it the landing page.
-- `crawlspace:social` for the social preview card and link unfurls.
+- `repo-page` (this plugin) reviews and fixes what surrounds the README: the
+  About text, website, topics, social preview, releases, community files and
+  the registry page. Run it after a rewrite so they match the new tagline.

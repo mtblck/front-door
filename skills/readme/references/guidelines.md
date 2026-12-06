@@ -203,6 +203,8 @@ the ones that exist; don't link files that don't.
 
 ### Outside the README
 
+The `repo-page` skill's guidelines cover these in full, with a checker.
+
 - **About:** description (same as the tagline), website link, 5 to 10 topics.
 - **Social preview image:** 1280×640 px for best display (at least 640×320),
   PNG/JPG/GIF under 1 MB. A transparent PNG can look wrong on some platforms;
