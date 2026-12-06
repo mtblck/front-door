@@ -223,6 +223,47 @@ The `repo-page` skill's guidelines cover these in full, with a checker.
 - Pin a "Start here" or roadmap issue/discussion if the project gets many
   first-time questions.
 
+## Grading (audit mode)
+
+`audit-readme.mjs` turns the rules above into a grade so two READMEs, or one
+README before and after a fix, can be compared. The grade is Front Door's
+weighting of these rules, not a measured quality score: read the findings, not
+just the letter. Each part starts at 100 and loses the points listed with each
+finding; the overall score is the weighted mean. A is 90 and up, B 80, C 70,
+D 60, F below.
+
+| Part | Weight | What it checks | Rests on |
+| --- | --- | --- | --- |
+| First screen | 25 | One H1, a one-sentence description before the first section, an image, badges, a way to try it in the first 40 lines | §1, §2, §3; 48 of 49 sampled had an image, 40 had badges up top |
+| Length | 10 | Under 70 lines needs a docs link; over 300 needs a link list or contents near the top; over 600 is the manual | §11; sample median 165, shortest four under 40 with a docs site, the four with a table of contents all over 400 |
+| Sections | 15 | Install or quick start, usage, license, contributing, security, limits, and their order: install and usage before limits, contributing, security and license | the template's order; §5, §7, §9, §10 |
+| Matches the code | 35 | Every claim the repo can settle: see below | §5, §8 "Keep it true after each change" |
+| Writing and proof | 15 | Banned words, unfinished text, alt text, image size, speed-ups with no method link | §4, §7, §11 |
+
+Matches the code weighs most because a README that names a removed package,
+an old runtime version or the wrong license reads as abandoned, and because
+outdated references are common (`research.md`, "Keeping it current"). It
+compares, against the repo as it is now:
+
+- install lines with the package name in `package.json`, `pyproject.toml` or
+  `Cargo.toml` (only names that look like an older name of this package);
+- registry badges and their links with that name, and CI badges with the
+  workflow files in `.github/workflows/`;
+- stated Node, Python, Rust and Go versions, where the README states a
+  requirement, with `engines`, `requires-python`, `rust-version` and `go.mod`;
+- the license the README names with the manifest and LICENSE (other licenses
+  for brand assets, fonts or docs are exceptions, not mismatches);
+- paths in inline code whose folder exists but whose file doesn't;
+- environment variables prefixed with the project's name that no code or
+  config reads or sets;
+- `--flags` passed to the project's own commands that no source file defines;
+- `/plugin:skill` commands with the plugin's skills and commands;
+- and the checker's links, images, anchors, placeholders and `command` rule.
+
+Only fixes the repo settles alone (a name, a version, a license id, a badge
+path, a moved file) go in `--patch`. Everything else is a finding for Claude or
+the user to decide.
+
 ## Checklist
 
 - [ ] Name + one-sentence category-and-difference tagline, same as About
@@ -243,3 +284,4 @@ The `repo-page` skill's guidelines cover these in full, with a checker.
 - [ ] About, topics, website and social preview set
 - [ ] Every command in a shell block names a script, target or file that exists
 - [ ] Nothing committed since the README last changed makes it wrong (`sync`)
+- [ ] Nothing in the repo as it is now contradicts it (`audit`)

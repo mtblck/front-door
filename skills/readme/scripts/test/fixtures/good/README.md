@@ -27,3 +27,7 @@ See [the guide](docs/guide.md) and [Limits](#limits).
 ## License
 
 MIT
+
+Call `fmt[opts](input)` to format a string in code.
+
+<img src="../assets/demo.webp" alt="Demo on the assets branch"> Download [a release](../../releases).

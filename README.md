@@ -29,7 +29,7 @@ what a reviewer would. Every rule comes from 49 READMEs of widely used projects
 (ripgrep, uv, Vite, esbuild, Bun, tldraw, Excalidraw, Immich and more) or from
 GitHub's and the package registries' own documentation.
 
-- **Four skills**: `readme` writes, rewrites or reviews the README; `media`
+- **Four skills**: `readme` writes, rewrites, grades or reviews the README; `media`
   makes its hero image and a looping GIF per feature; `repo-page` checks that
   the About text, website, topics, social preview, latest release, community
   files and npm, PyPI or crates.io page match it; `community-files` writes or
@@ -41,7 +41,9 @@ GitHub's and the package registries' own documentation.
   hook checks whether it changed something the README describes (package name,
   requirements, scripts, flags, environment variables, license) without
   touching the README, and tells Claude what. `/front-door:readme sync` reads
-  the diff and edits only the lines that are now wrong.
+  the diff and edits only the lines that are now wrong, and
+  `/front-door:readme audit` grades the README and checks it against the
+  whole repo as it is now, with the fixes as a patch.
 - **Facts only**: every claim traces to the code, a doc or a measurement with
   its method. No invented users, benchmarks or download counts.
 - **Checkers you can run without Claude**: Node 18+, zero dependencies, read
@@ -72,8 +74,8 @@ output in them are real runs of the checkers on their test fixtures.
 
 ### `readme`
 
-Writes the README from a template drawn from the sample, or reviews the one you
-have, and checks it the way a reviewer would.
+Writes the README from a template drawn from the sample, or grades and reviews
+the one you have, checks it against the code, and proposes the fixes as a patch.
 
 <img src=".github/readme/readme.gif" alt="A README is scanned and review notes appear in its margin for a missing image, a broken link and a vague word; each is fixed and checked off, and the README is stamped No findings" width="800">
 
@@ -120,6 +122,36 @@ info  wording       L5    "blazing": replace with a fact or a number, or drop it
 
 `--json` prints the same for scripts. It exits 1 when there's an error, so it
 can run in CI.
+
+The audit grades a README A to F in five parts and checks what it says against
+the repo as it is now: package name, badges, Node, Python, Rust and Go
+versions, license, paths, environment variables, flags and skills. On the
+test's README that drifted from its package:
+
+```bash
+node skills/readme/scripts/audit-readme.mjs .
+```
+
+```
+README.md: grade F (59/100), 26 lines
+  First screen       A  100   weight 25
+  Length             B   80   weight 10
+  Sections           B   80   weight 15
+  Matches the code   F    0   weight 35
+  Writing and proof  A   92   weight 15
+
+Matches the code
+   -25 L9    README says MIT; package.json says Apache-2.0   [fix: MIT → Apache-2.0]
+   -25 L14   Installs "jsonfmt", but package.json names the package "@acme/jsonfmt"   [fix: jsonfmt → @acme/jsonfmt]
+   -15 L3    Says Node.js 16+; package.json requires node >=20   [fix: Node.js 16+ → Node.js 20+]
+   -10 L21   Passes --sort-keys, which nothing in the code defines (unless it's passed through to another tool)
+   -10 L25   `src/formatter.js` isn't in the repo
+   ...
+4 line(s) can be fixed from repo facts alone: run with --patch > readme.patch, then git apply readme.patch
+```
+
+`--patch` prints those fixes as a unified diff; the skill adds its own edits
+for the rest and hands you one patch to apply.
 
 The drift checker lists what changed since the README last did (or since
 `--since <ref>`) that the README may not reflect:
@@ -181,6 +213,7 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
 | [`research.md`](skills/readme/references/research.md) | The sample, the counts and the examples behind the rules |
 | [`templates/README.md`](skills/readme/templates/README.md) | The fill-in template, with notes for libraries, CLIs, apps and monorepos |
 | [`check-readme.mjs`](skills/readme/scripts/check-readme.mjs) | The README checker |
+| [`audit-readme.mjs`](skills/readme/scripts/audit-readme.mjs) | Grades the README and checks it against the repo as it is now |
 | [`check-readme-drift.mjs`](skills/readme/scripts/check-readme-drift.mjs) | Lists committed changes the README may not reflect yet |
 | [`hooks/`](hooks) | The post-commit hook that runs the drift check after Claude commits |
 | [`repo-page/SKILL.md`](skills/repo-page/SKILL.md) | The repo page workflow: gather, check, propose, apply on approval |
@@ -208,7 +241,9 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
   `/front-door:readme sync`; it checks everything since the README last
   changed. The drift checker reads diffs, not behavior, so a changed default
   or a subcommand built from a table can slip past it; the skill reads the
-  commit messages and entry-point diffs for those.
+  commit messages and entry-point diffs for those. The audit's grade is
+  Front Door's weighting of its own rules, not a measured score, and it
+  compares names and versions, not behavior.
 - `media` can capture only what Claude can open: the project running locally, or a
   site the environment's network allows. A GIF is what it can put in a README;
   video plays there only as an upload you make in GitHub's editor.

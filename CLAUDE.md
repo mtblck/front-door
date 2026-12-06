@@ -15,6 +15,7 @@ no skill may depend on another plugin's skills. mtblck/claude-marketplace pulls 
 `claude plugin validate .` (CI runs it) · `node --test "skills/*/scripts/test/*.test.mjs"` ·
 `node skills/readme/scripts/check-readme.mjs path/to/README.md` ·
 `node skills/readme/scripts/check-readme-drift.mjs <repo dir> [--since <ref>]` ·
+`node skills/readme/scripts/audit-readme.mjs <repo dir> [--json | --patch]` ·
 `node skills/repo-page/scripts/check-repo-page.mjs <repo dir> --github <json dir>` ·
 `node skills/community-files/scripts/check-community-files.mjs <repo dir>` ·
 `node skills/media/scripts/check-media.mjs <repo dir>` · `node skills/media/scripts/render.mjs .github/readme/<scene>.html` · `claude --plugin-dir .` to try it.

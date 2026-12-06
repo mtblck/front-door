@@ -32,3 +32,8 @@ node ./scripts/missing.mjs --watch
 ```js
 npm run not-a-shell-block
 ```
+
+```bash
+node -r ts-node/register scripts/build.mjs
+node --import tsx scripts/build.mjs
+```

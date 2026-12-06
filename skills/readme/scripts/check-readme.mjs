@@ -14,6 +14,11 @@ if (!existsSync(file)) {
   process.exit(2)
 }
 const root = dirname(file)
+// A README in .github/ or docs/ describes the repo one level up.
+const repoRoot = ['.github', 'docs'].includes(basename(root)) ? dirname(root) : root
+// GitHub resolves a relative link against the page URL, so one that climbs above the repo
+// (../../releases, ../assets/x.png on an assets branch) points at github.com, not a file here.
+const outsideRepo = (p) => !(p === repoRoot || p.startsWith(repoRoot + '/'))
 const text = readFileSync(file, 'utf8')
 const lines = text.split('\n')
 const findings = []
@@ -126,6 +131,7 @@ for (const im of imgs) {
   else if (/^(image|screenshot|logo|demo|gif|img)$/i.test(im.alt.trim())) add('info', 'alt', `Alt text "${im.alt}" doesn't say what the image shows`, im.line)
   if (!im.src || /^(https?:|data:)/.test(im.src) || im.src.includes('{{')) continue
   const p = localPath(im.src)
+  if (outsideRepo(p)) continue
   if (!existsSync(p)) add('error', 'broken-image', `Image not found: ${im.src}`, im.line)
   else {
     const kb = statSync(p).size / 1024
@@ -146,6 +152,7 @@ for (const h of headings) {
 }
 for (const m of text.matchAll(/<a\b[^>]*\b(?:name|id)=["']([^"']+)["']/gi)) slugs.add(m[1])
 prose.forEach((l, i) => {
+  l = l.replace(/`[^`]*`/g, '') // inline code isn't a link
   const targets = [...l.matchAll(/\]\(([^)\s]+)[^)]*\)/g)].map((m) => m[1])
     .concat([...l.matchAll(/href=["']([^"']+)["']/gi)].map((m) => m[1]))
   for (const t of targets) {
@@ -157,7 +164,7 @@ prose.forEach((l, i) => {
     }
     if (imgs.some((im) => im.src === t)) continue // already checked as an image
     const p = localPath(t.split('#')[0])
-    if (t.split('#')[0] && !existsSync(p)) add('error', 'broken-link', `Link target not found: ${t}`, i + 1)
+    if (t.split('#')[0] && !outsideRepo(p) && !existsSync(p)) add('error', 'broken-link', `Link target not found: ${t}`, i + 1)
   }
 })
 
@@ -172,8 +179,6 @@ prose.forEach((l, i) => {
 })
 
 // Commands in shell code blocks: the scripts, make targets and repo files they name must exist.
-// A README in .github/ or docs/ describes the repo one level up.
-const repoRoot = ['.github', 'docs'].includes(basename(root)) ? dirname(root) : root
 {
   const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')) } catch { return null } }
   const makeTargets = (dir) => {
@@ -229,8 +234,11 @@ const repoRoot = ['.github', 'docs'].includes(basename(root)) ? dirname(root) : 
       let path = null
       if (/^\.\.?\//.test(cmd) && cmd !== './configure') path = cmd
       else if (runners.has(cmd)) {
-        for (const w of rest) {
+        for (let k = 0; k < rest.length; k++) {
+          const w = rest[k]
           if (stopFlags.has(w)) break
+          // A flag's value is a module or loader, not a file: node -r ts-node/register, --import tsx.
+          if (/^(-r|--require|--import|--loader|--experimental-loader)$/.test(w)) { k++; continue }
           if (w.startsWith('-')) continue
           path = w
           break
