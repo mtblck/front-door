@@ -9,6 +9,11 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- Checker `command` rule: warns when a shell code block runs an `npm`/`pnpm`/`yarn`/`bun` script, a `make`
+  target or a repo script that doesn't exist, following `cd` into subfolders (#1).
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

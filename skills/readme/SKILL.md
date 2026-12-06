@@ -67,7 +67,9 @@ Files next to this one:
    README near the length of the sample's median (165 lines) unless the README
    is the only manual.
 5. **Run the checker** and fix every `error` and `warn`; read each `info` and
-   fix or consciously keep it. Run every code snippet you added, or say which
+   fix or consciously keep it. A `command` warning means a snippet names a
+   script, make target or file the repo doesn't have: fix the snippet, not
+   the repo. Run every code snippet you added, or say which
    ones you couldn't run.
 6. **Look at it rendered.** Push the branch and screenshot its README on
    github.com in light and dark themes and at phone width (Playwright, or the
