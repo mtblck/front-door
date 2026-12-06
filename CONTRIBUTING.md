@@ -40,8 +40,8 @@ CI runs both on every pull request.
 - Every rule in a skill's `guidelines.md` rests on its `research.md` or on
   GitHub's or a registry's docs. When you change a rule, change or add the
   evidence, with the date you read it.
-- Checkers stay zero-dependency (Node 18+), read only local files and never
-  edit anything. Add a test fixture for each new check.
+- Checkers stay zero-dependency (Node 18+), read only local files and local git
+  history, and never edit anything. Add a test fixture for each new check.
 - No skill may depend on another plugin's skills.
 - American English in everything people read.
 
