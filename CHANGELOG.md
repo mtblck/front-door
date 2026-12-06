@@ -12,7 +12,7 @@ version with the date and bumps `plugin.json` to match.
 ### Fixed
 
 - `media` skill: `capture.mjs` now records what is on screen after a `scroll` step. It used to keep capturing the
-  top of the page, so a loop that scrolled the window showed the page standing still (#PR).
+  top of the page, so a loop that scrolled the window showed the page standing still (#13).
 
 ## [0.4.0] - 2026-12-06
 
