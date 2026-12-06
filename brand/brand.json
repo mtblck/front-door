@@ -1,0 +1,108 @@
+{
+  "name": "Front Door",
+  "shortName": "Front Door",
+  "tagline": "Everything a visitor sees before they clone your repo.",
+  "about": "Front Door is a Claude Code plugin that writes and reviews a GitHub README and the repo page around it, from what widely used projects do.\n\nThe mark is a front door whose panels are a README: a title, four lines of text and a knob, standing on its doorstep. The README is the way in.",
+  "construction": "On a 256 grid: a 128 × 196 door with a 16 radius; title and lines are 12-high pills cut 22 apart; the knob, radius 11, sits in a hole 5 wider; the doorstep is a 16-high pill 8 below, 16 wider each side.",
+  "website": "github.com/mtblck/front-door",
+  "colors": [
+    {
+      "name": "Door Green",
+      "hex": "#1d5c4b",
+      "role": "primary",
+      "usage": "The door, the wordmark, headings and the brand field."
+    },
+    {
+      "name": "Knob",
+      "hex": "#f0704f",
+      "role": "accent",
+      "usage": "The knob, and one highlight per layout; never body text."
+    },
+    {
+      "name": "Paper",
+      "hex": "#f7f5ef",
+      "role": "paper",
+      "usage": "Backgrounds, and the door on Door Green."
+    },
+    {
+      "name": "Mint",
+      "hex": "#d9e8df",
+      "role": "support",
+      "usage": "Panels, rules and quiet backgrounds."
+    },
+    {
+      "name": "Night",
+      "hex": "#0f1714",
+      "role": "dark",
+      "usage": "The dark page."
+    }
+  ],
+  "type": {
+    "display": {
+      "family": "Nunito",
+      "weight": 800
+    },
+    "text": {
+      "family": "Nunito",
+      "weight": 400
+    }
+  },
+  "logos": {
+    "mark": {
+      "file": "mark.svg",
+      "dark": "mark-dark.svg",
+      "minWidth": 20
+    },
+    "horizontal": {
+      "file": "logo-horizontal.svg",
+      "dark": "logo-horizontal-dark.svg",
+      "minWidth": 120
+    },
+    "stacked": {
+      "file": "logo-stacked.svg",
+      "dark": "logo-stacked-dark.svg",
+      "minWidth": 72
+    }
+  },
+  "icon": {
+    "file": "mark-dark.svg",
+    "background": "#1d5c4b",
+    "favicon": "favicon.svg",
+    "faviconBackground": "#f7f5ef"
+  },
+  "clearSpace": 0.25,
+  "exports": [
+    "icons",
+    "guidelines",
+    "palette",
+    "social"
+  ],
+  "direction": {
+    "words": [
+      "trustworthy",
+      "precise",
+      "welcoming"
+    ],
+    "pairs": {
+      "tone": "between",
+      "era": "between",
+      "volume": "quiet",
+      "finish": "engineered"
+    },
+    "references": {
+      "like": [],
+      "avoid": [
+        "GitHub black and green",
+        "Logowright's navy and gold"
+      ]
+    },
+    "lives": "web",
+    "weirdness": 4
+  },
+  "legal": {
+    "owner": "mtblck",
+    "codeLicense": "MIT",
+    "contact": "https://github.com/mtblck/front-door/issues"
+  },
+  "out": "dist"
+}
