@@ -1,0 +1,17 @@
+# Feature request issue form. Delete this comment.
+name: Feature request
+description: Suggest something new or a change to how it works
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you're trying to do, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: The change you have in mind, if you have one. Alternatives you tried are useful too.

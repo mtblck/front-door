@@ -1,0 +1,9 @@
+# Issue chooser. Keep only links that exist; delete this comment.
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help
+    url: "{{DISCUSSIONS_OR_SUPPORT_URL}}"
+    about: Ask how to use it here, not in the bug tracker.
+  - name: Report a security problem
+    url: "{{REPO_URL}}/security/advisories/new"
+    about: Report vulnerabilities privately, not in public issues.

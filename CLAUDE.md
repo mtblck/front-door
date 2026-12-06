@@ -2,15 +2,17 @@
 
 The Front Door Claude Code plugin: everything a visitor sees before they clone a repo. Skills: `readme`
 (`skills/readme/`) writes, rewrites or reviews the README as the landing page; `repo-page` (`skills/repo-page/`)
-reviews and fixes the About text, website, topics, social preview, releases, community files and registry page.
-Each skill has guidelines and research in `references/` and a checker in `scripts/`. Front Door is standalone:
+reviews and fixes the About text, website, topics, social preview, releases, community files and registry page;
+`community-files` (`skills/community-files/`) writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue
+forms and the PR template, with fill-in templates in `templates/`. Each skill has guidelines and research in `references/` and a checker in `scripts/`. Front Door is standalone:
 no skill may depend on another plugin's skills. mtblck/claude-marketplace pulls it in, pinned by sha.
 
 ## Commands
 
 `claude plugin validate .` (CI runs it) · `node --test "skills/*/scripts/test/*.test.mjs"` ·
 `node skills/readme/scripts/check-readme.mjs path/to/README.md` ·
-`node skills/repo-page/scripts/check-repo-page.mjs <repo dir> --github <json dir>` · `claude --plugin-dir .` to try it.
+`node skills/repo-page/scripts/check-repo-page.mjs <repo dir> --github <json dir>` ·
+`node skills/community-files/scripts/check-community-files.mjs <repo dir>` · `claude --plugin-dir .` to try it.
 
 ## Rules
 

@@ -25,10 +25,12 @@ what a reviewer would. Every rule comes from 49 READMEs of widely used projects
 (ripgrep, uv, Vite, esbuild, Bun, tldraw, Excalidraw, Immich and more) or from
 GitHub's and the package registries' own documentation.
 
-- **Two skills**: `readme` writes, rewrites or reviews the README; `repo-page`
+- **Three skills**: `readme` writes, rewrites or reviews the README; `repo-page`
   checks that the About text, website, topics, social preview, latest release,
-  community files and npm, PyPI or crates.io page match it.
-- **Review first**: both skills have a mode that reports findings ranked by
+  community files and npm, PyPI or crates.io page match it; `community-files`
+  writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms
+  and the PR template.
+- **Review first**: every skill have a mode that reports findings ranked by
   what a visitor notices first and changes nothing.
 - **Facts only**: every claim traces to the code, a doc or a measurement with
   its method. No invented users, benchmarks or download counts.
@@ -54,8 +56,8 @@ or on its own:
 ```
 
 Then ask for it in words ("make this README look professional", "review our
-repo page") or run `/front-door:readme` or `/front-door:repo-page` (add `review`
-to report only).
+repo page") or run `/front-door:readme`, `/front-door:repo-page` or
+`/front-door:community-files` (add `review` to report only).
 
 ## The checkers
 
@@ -95,6 +97,20 @@ info  release        No releases: the sidebar shows no version or date. ...
 info  community      Not found: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, PR template, SUPPORT
 ```
 
+The community files checker reads the repo alone:
+
+```bash
+node skills/community-files/scripts/check-community-files.mjs .
+```
+
+```
+error issue-form       .github/ISSUE_TEMPLATE/form.yml: Unknown element type "text"; use markdown, textarea, ...
+error placeholder      CODE_OF_CONDUCT.md: Unfilled placeholder [INSERT CONTACT METHOD]
+warn  agent-trigger    .github/workflows/claude.yml: Runs an AI agent on issues, issue_comment with no author_association check: ...
+warn  security-public  SECURITY.md: Seems to send reports to public issues; vulnerabilities should be reported privately
+warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has no "dev" script
+```
+
 ## What's inside
 
 | File | What |
@@ -108,6 +124,10 @@ info  community      Not found: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, PR temp
 | [`repo-page/…/guidelines.md`](skills/repo-page/references/guidelines.md) | About, website, topics, social preview, releases, community files, registry page |
 | [`repo-page/…/research.md`](skills/repo-page/references/research.md) | The GitHub and registry docs behind each rule, with dates |
 | [`check-repo-page.mjs`](skills/repo-page/scripts/check-repo-page.mjs) | The repo page checker |
+| [`community-files/SKILL.md`](skills/community-files/SKILL.md) | The community files workflow: gather facts, fill templates, check, open a draft PR |
+| [`community-files/…/guidelines.md`](skills/community-files/references/guidelines.md) | CONTRIBUTING, SECURITY, code of conduct, issue forms, PR template, agent workflows |
+| [`community-files/templates/`](skills/community-files/templates) | Fill-in CONTRIBUTING, SECURITY, SUPPORT, PR template and issue forms |
+| [`check-community-files.mjs`](skills/community-files/scripts/check-community-files.mjs) | The community files checker |
 
 ## Limits
 

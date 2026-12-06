@@ -11,7 +11,7 @@
     {
       "name": "front-door",
       "source": "./",
-      "description": "readme: write, rewrite or review a README from guidelines, a fill-in template and a zero-dependency checker. repo-page: review and fix the About text, website, topics, social preview, releases, community files and registry page to match it.",
+      "description": "readme: write, rewrite or review a README from guidelines, a fill-in template and a zero-dependency checker. repo-page: review and fix the About text, website, topics, social preview, releases, community files and registry page to match it. community-files: write or review CONTRIBUTING, SECURITY, the code of conduct, issue forms and the PR template.",
       "category": "productivity"
     }
   ]
