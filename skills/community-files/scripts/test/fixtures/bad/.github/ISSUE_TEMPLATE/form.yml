@@ -1,0 +1,10 @@
+name: Bug
+body:
+  - type: text
+    id: what happened
+    attributes:
+      label: What happened
+  - type: textarea
+    id: steps taken
+    attributes:
+      description: no label here

@@ -73,7 +73,8 @@ Files next to this one:
    and GitHub-only syntax may not).
 5. **Write the proposals**: the About sentence, website, topics (GitHub allows up
    to 20) with a reason for each, the social preview (attached, or what to capture),
-   release notes if none exist, community files to add with a one-line
+   release notes if none exist, community files to add (written with the
+   `community-files` skill in this plugin) with a one-line
    summary of what each would say, and manifest field values.
 6. **Deliver.** In review mode, the ranked findings and the proposals. In
    apply mode, after the user's go:

@@ -81,7 +81,7 @@ the place a stranger looks first?**
 - No LICENSE means nobody may legally reuse the code. Propose one; never pick
   the license for the user.
 - Propose missing files with what each would say for this repo; write them
-  only when asked.
+  only when asked, with the `community-files` skill in this plugin.
 
 ## 7. Registry page
 

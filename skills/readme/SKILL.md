@@ -89,3 +89,5 @@ Files next to this one:
 - `repo-page` (this plugin) reviews and fixes what surrounds the README: the
   About text, website, topics, social preview, releases, community files and
   the registry page. Run it after a rewrite so they match the new tagline.
+- `community-files` (this plugin) writes or reviews CONTRIBUTING, SECURITY,
+  the code of conduct, issue forms and the PR template the README links to.
