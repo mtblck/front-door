@@ -14,6 +14,29 @@ Rules for the hero image, the feature loops and the demo link, with the evidence
 - **Nothing for a library whose code sample already shows it.** A short sample with its output is the demo.
   Make an explainer only when the library's effect is hard to see in code.
 
+## 1a. Judge what's there, don't count it
+
+A README that already has images still gets a recommendation. Images existing is not the bar; each feature
+having a picture that shows it is. In review and audit, list the features the README claims and, for each, the
+picture that shows it working, then sort every gap into one of these:
+
+- **Only a hero.** One picture says what the project is, not that each feature works. The projects that show
+  their features do it with a picture per feature under its heading (bat, fzf, gum, lazygit, Rich, FastAPI in
+  the sample, `research.md`). Recommend a loop for each feature that has something to see.
+- **A picture that doesn't show its feature.** A logo or banner (the sample doesn't count those as showing the
+  project), a screenshot of a different screen or an old UI, decoration, or motion that is only idle (a blink,
+  a hover) under a feature that is about a change. Recommend replacing it with one that shows the claim.
+- **A still where the feature is an action or a change.** Dragging, scanning, typing, a setting switched,
+  input turned into output: a still shows the start or the end, a loop shows it happening (gum and lazygit
+  show each command as a loop; the `readme` guidelines ask for before and after on anything that transforms
+  input). Recommend animating it, captured or drawn, and keep the still as the hero if it is a good one.
+- **A feature with no picture,** where the sections beside it have one. Show it the same way, or say why not.
+
+Keep the rule on count: one loop per feature with something to see, not a target, and past seven, cut to what
+a first-time visitor needs. A feature with nothing to see (a license, a size, zero dependencies) needs no
+picture. `check-media.mjs` finds the first, fourth and part of the second and third (logos, all stills, a lone
+hero); whether a picture shows its feature is for you to judge by opening it.
+
 ## 2. Pick the path for each feature
 
 | The feature | Path | Tool |

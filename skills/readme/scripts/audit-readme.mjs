@@ -392,10 +392,16 @@ export function audit(target = '.', opts = {}) {
   const levelOrder = { error: 0, warn: 1, info: 2 }
   findings.sort((a, b) => b.points - a.points || levelOrder[a.level] - levelOrder[b.level] || (a.line ?? 0) - (b.line ?? 0))
 
+  // ── Visuals: the media skill's checker, as recommendations. Not scored, so grades stay on the sample's
+  // scale; a README with images still gets told when they don't show its features.
+  const media = runMedia(root)
+  const visuals = (media?.findings ?? []).filter((f) => !(f.rule === 'hero' && /^No image/.test(f.message)))
+  const visualSummary = media ? { pictures: media.summary.pictures, loops: media.summary.loops, features: media.summary.features } : null
+
   const patch = makePatch(rel, lines, fixes)
   return {
     readme: rel, root, lines: n, band, badges: badgeCount, firstCodeLine: checker?.summary?.firstCodeLine ?? null,
-    score: total, grade: letter(total), scores, findings, fixable: patch.count, patch: patch.text, history,
+    score: total, grade: letter(total), scores, findings, visuals, visualSummary, fixable: patch.count, patch: patch.text, history,
     facts: { packages: own.map((p) => `${p.eco}:${p.name}`), bins: facts.bins, licenses: [...facts.licenses], node: facts.node?.raw, python: facts.python?.raw },
   }
 }
@@ -425,6 +431,16 @@ function runChecker(readme) {
   const checker = join(here, 'check-readme.mjs')
   try {
     return JSON.parse(execFileSync(process.execPath, [checker, readme, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))
+  } catch (e) {
+    try { return JSON.parse(e.stdout) } catch { return null }
+  }
+}
+
+function runMedia(root) {
+  const checker = join(here, '..', '..', 'media', 'scripts', 'check-media.mjs')
+  if (!existsSync(checker)) return null
+  try {
+    return JSON.parse(execFileSync(process.execPath, [checker, root, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))
   } catch (e) {
     try { return JSON.parse(e.stdout) } catch { return null }
   }
@@ -684,6 +700,12 @@ export function format(r) {
     if (!fs.length) continue
     out.push('', `${c.label}`)
     for (const f of fs) out.push(`  ${f.points ? `-${f.points}`.padStart(4) : '    '} ${(f.line ? `L${f.line}` : '').padEnd(6)}${f.message}${f.fix ? `   [fix: ${f.fix}]` : ''}`)
+  }
+  if (r.visualSummary) {
+    const v = r.visualSummary
+    out.push('', `Visuals (recommended, not scored): ${v.pictures} picture(s) of the project, ${v.loops} moving, for ${v.features} listed feature(s)`)
+    for (const f of r.visuals) out.push(`       ${(f.line ? `L${f.line}` : '').padEnd(6)}${f.message}`)
+    out.push('       Run the media skill\'s review: it matches each feature to the picture that shows it and says what to add, replace or animate.')
   }
   if (r.history) out.push('', `README last changed ${r.history.readmeChanged} (${r.history.sha}); ${r.history.commitsSince} commit(s) since, latest ${r.history.lastCommit}. For what those commits changed: check-readme-drift.mjs --since ${r.history.sha}`)
   if (r.fixable) out.push('', `${r.fixable} line(s) can be fixed from repo facts alone: run with --patch > readme.patch, then git apply readme.patch`)

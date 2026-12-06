@@ -229,7 +229,7 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
 | [`media/…/guidelines.md`](skills/media/references/guidelines.md) | The hero, one loop per feature, the demo link, shot lists and explainer scenes |
 | [`media/templates/scene.html`](skills/media/templates/scene.html) | The starting point for an explainer scene |
 | [`render.mjs`](skills/media/scripts/render.mjs), [`capture.mjs`](skills/media/scripts/capture.mjs) | Render a scene, or record a running app, to a GIF |
-| [`check-media.mjs`](skills/media/scripts/check-media.mjs) | The media checker: size, length, looping, alt text, sources |
+| [`check-media.mjs`](skills/media/scripts/check-media.mjs) | The media checker: size, length, looping, alt text, sources, and which features have no picture or only stills |
 
 ## Limits
 

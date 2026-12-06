@@ -82,6 +82,9 @@ Badges are trust signals only when they are **live, linked and few**.
   may move.
 - Regenerate media when the UI changes. An outdated screenshot says
   "unmaintained" louder than anything else.
+- Having an image is not the same as showing the features. A lone hero, a
+  logo, or stills of things that move still leave room for a loop per
+  feature (`skills/media/references/guidelines.md`, section 1a).
 - The `media` skill makes all of this (hero, one loop per feature, the demo
   link) and has its own rules and checker: `skills/media/references/guidelines.md`.
 
@@ -239,6 +242,12 @@ D 60, F below.
 | Sections | 15 | Install or quick start, usage, license, contributing, security, limits, and their order: install and usage before limits, contributing, security and license | the template's order; §5, §7, §9, §10 |
 | Matches the code | 35 | Every claim the repo can settle: see below | §5, §8 "Keep it true after each change" |
 | Writing and proof | 15 | Banned words, unfinished text, alt text, image size, speed-ups with no method link | §4, §7, §11 |
+
+The audit also lists **Visuals**, from the `media` checker: a lone hero, logos only, stills only, a feature
+section with no picture beside siblings that have one. They are recommendations, not points: the grade bands
+were set on the 32-README calibration without them, and most of the 49 sampled READMEs (libraries whose code
+is the demo) show no feature loops at all (`media` `research.md`), so scoring them would mark down READMEs
+the sample treats as normal.
 
 Matches the code weighs most because a README that names a removed package,
 an old runtime version or the wrong license reads as abandoned, and because

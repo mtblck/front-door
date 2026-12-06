@@ -22,7 +22,7 @@ test('a README with a hero, a looping GIF, alt text and its scene has no errors 
   const r = run('good')
   assert.equal(r.code, 0)
   assert.deepEqual(r.findings.filter((f) => f.level !== 'info'), [])
-  assert.deepEqual(r.summary, { images: 2, animated: 1, animatedMB: 0 })
+  assert.deepEqual(r.summary, { images: 2, animated: 1, animatedMB: 0, pictures: 2, loops: 1, features: 0 })
 })
 
 test('GIF headers are read: size, frames, length and the loop flag', () => {
@@ -71,4 +71,66 @@ test('a variant GIF counts its shot list as its source, and failed-capture lefto
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+// Writes a README (and any files) to a temp repo, runs the checker, and cleans up.
+async function runText(readme, files = {}) {
+  const { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const dir = mkdtempSync(join(tmpdir(), 'fd-media-'))
+  try {
+    writeFileSync(join(dir, 'README.md'), readme)
+    for (const [name, body] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, name)), { recursive: true })
+      if (body.startsWith('copy:')) copyFileSync(join(here, 'fixtures', body.slice(5)), join(dir, name))
+      else writeFileSync(join(dir, name), body)
+    }
+    return JSON.parse(spawnSync(process.execPath, [checker, dir, '--json'], { encoding: 'utf8' }).stdout)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+const png = 'copy:good/.github/readme/hero.png'
+const gifFile = 'copy:good/.github/readme/checker.gif'
+
+test('a hero alone, with features listed, still gets loops recommended', async () => {
+  const r = await runText([
+    '# App', '', 'Turns photos into a PDF.', '',
+    '<picture>', '  <source media="(prefers-color-scheme: dark)" srcset="docs/dark.png">', '  <img alt="The app with six pages in a grid" src="docs/light.png">', '</picture>', '',
+    '## Features', '', '- **Arrange** by dragging.', '- **Crop** any page.', '- **Export** a PDF.', '',
+    '## License', '', 'MIT',
+  ].join('\n'), { 'docs/dark.png': png, 'docs/light.png': png })
+  assert.equal(r.summary.pictures, 1, 'light and dark sources are one picture')
+  assert.deepEqual(r.features.map((f) => f.name), ['Arrange', 'Crop', 'Export'])
+  const f = r.findings.find((x) => x.rule === 'one-image')
+  assert.ok(f && f.message.includes('"Arrange"'), JSON.stringify(r.findings))
+})
+
+test('several stills and no loop: animating them is recommended', async () => {
+  const r = await runText([
+    '# Tool', '', '![The tool open on a project](a.png)', '', '## Styles', '', '### One', '', '![Style one](b.png)', '', '### Two', '', '![Style two](c.png)',
+  ].join('\n'), { 'a.png': png, 'b.png': png, 'c.png': png })
+  assert.ok(r.findings.some((x) => x.rule === 'stills'), JSON.stringify(r.findings))
+  assert.ok(!r.findings.some((x) => x.rule === 'one-image'))
+})
+
+test('a section with no picture beside siblings that have one is named', async () => {
+  const r = await runText([
+    '# Kit', '', '![Every style in a row](hero.gif)', '', '## Styles', '', '### One', '', '![Style one moving](a.gif)', '', '### Two', '', '![Style two moving](b.gif)', '', '### Portraits', '', 'Text only.', '',
+    '## Contributing', '', 'PRs welcome.',
+  ].join('\n'), { 'hero.gif': gifFile, 'a.gif': gifFile, 'b.gif': gifFile })
+  const f = r.findings.find((x) => x.rule === 'unshown')
+  assert.ok(f && f.message.includes('"Portraits"') && !f.message.includes('Contributing'), JSON.stringify(r.findings))
+  assert.ok(!r.findings.some((x) => x.rule === 'stills'))
+})
+
+test('an SVG with CSS keyframes counts as moving, and a logo alone does not count as showing the project', async () => {
+  const moving = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200"><style>@keyframes b{50%{opacity:0}}</style></svg>'
+  const r = await runText('# Kit\n\n![Avatars blinking](banner.svg)\n', { 'banner.svg': moving })
+  assert.equal(r.files[0].kind, 'svg')
+  assert.equal(r.files[0].animated, true)
+  assert.equal(r.summary.loops, 1)
+  const logo = await runText('# Kit\n\n<img src="brand/logo.svg" alt="Kit logo">\n\n## Features\n\n- **Fast** things.\n- **Small** things.\n', { 'brand/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>' })
+  const f = logo.findings.find((x) => x.rule === 'hero')
+  assert.ok(f && /only images are logos/.test(f.message), JSON.stringify(logo.findings))
 })
