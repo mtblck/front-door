@@ -9,6 +9,8 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
 ### Changed
 
 - README visuals are judged, not counted: `check-media.mjs`, `readme` review and audit, and `media` review
@@ -171,7 +173,8 @@ version with the date and bumps `plugin.json` to match.
   alt text, badge count and kind, first code block position, oversize media, dark-mode logos, the 500 KiB limit,
   unproven adjectives and community files.
 
-[Unreleased]: https://github.com/mtblck/front-door/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/mtblck/front-door/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/mtblck/front-door/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/mtblck/front-door/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mtblck/front-door/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mtblck/front-door/compare/v0.3.1...v0.4.0
