@@ -47,14 +47,7 @@ GitHub's and the package registries' own documentation.
 
 ## Install
 
-In Claude Code, from Matt's marketplace:
-
-```
-/plugin marketplace add mtblck/claude-marketplace
-/plugin install front-door@mtblck
-```
-
-or on its own:
+In Claude Code:
 
 ```
 /plugin marketplace add mtblck/front-door
