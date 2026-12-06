@@ -41,10 +41,11 @@ the result it promises?**
 ## 4. Code of conduct
 
 - Adopt a published one rather than writing your own. Contributor Covenant 3.0
-  is its latest version; build it at contributor-covenant.org and download the
-  file rather than retyping it.
+  is its latest version; fetch its text rather than retyping it, and keep its
+  Attribution section (CC BY-SA 4.0).
 - Fill in how to report a problem. A conduct file whose contact is still
-  `[INSERT CONTACT METHOD]` tells reporters there's no one to tell.
+  `[NOTE: describe your means of reporting here.]` (3.0) or
+  `[INSERT CONTACT METHOD]` (2.x) tells reporters there's no one to tell.
 
 ## 5. Issue forms and templates
 

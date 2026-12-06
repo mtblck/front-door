@@ -9,6 +9,12 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Fixed
+
+- `community-files` now flags Contributor Covenant 3.0's `[NOTE: …]` placeholders, not just 2.x's
+  `[INSERT CONTACT METHOD]`, and fetches the 3.0 text from its source with the license (CC BY-SA 4.0) and
+  attribution kept (#6).
+
 ## [0.3.0] - 2026-12-06
 
 ### Added
