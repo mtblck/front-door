@@ -16,15 +16,15 @@ version with the date and bumps `plugin.json` to match.
   the whole repo as it is now, not only recent commits: the install name, registry and CI badges, stated Node,
   Python, Rust and Go versions, the license, paths, the project's environment variables, CLI flags and
   `/plugin:skill` commands. Claude checks each finding, reads for what a script can't see and hands you the fixes
-  as one patch, with the grade before and after (#PR).
+  as one patch, with the grade before and after (#14).
 - `audit-readme.mjs`: the zero-dependency script behind it. `--patch` prints a unified diff of the fixes the repo
-  settles on its own (a package name, a version, a license id, a badge path, a moved file) (#PR).
+  settles on its own (a package name, a version, a license id, a badge path, a moved file) (#14).
 
 ### Fixed
 
 - `check-readme.mjs` no longer reports links inside inline code (`` `fn[opts](input)` ``) as broken, links and
   images that climb above the repo (`../../releases`, `../assets/x.png` on an assets branch) as missing files, or
-  the module in `node -r ts-node/register` as a missing script (#PR).
+  the module in `node -r ts-node/register` as a missing script (#14).
 
 - `media` skill: `capture.mjs` now records what is on screen after a `scroll` step. It used to keep capturing the
   top of the page, so a loop that scrolled the window showed the page standing still (#13).
