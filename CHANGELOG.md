@@ -13,15 +13,15 @@ version with the date and bumps `plugin.json` to match.
 
 - `community-files` skill: writes or reviews CONTRIBUTING, SECURITY, SUPPORT, issue forms, the issue chooser config
   and the PR template from the repo's own commands and contacts, with fill-in templates, and has the user build the
-  code of conduct from Contributor Covenant 3.0 rather than writing one from memory.
+  code of conduct from Contributor Covenant 3.0 rather than writing one from memory (#4).
 - `check-community-files.mjs`: a zero-dependency checker for duplicate copies, leftover placeholders, commands in
   CONTRIBUTING that don't exist, security policies with no private channel or that send reports to public issues, a
   code of conduct with no contact, malformed issue forms, templates and contact links, and AI agent workflows that
-  issues or comments can start without an author check.
+  issues or comments can start without an author check (#4).
 
 ### Changed
 
-- `readme` and `repo-page` point to `community-files` for writing the files they find missing.
+- `readme` and `repo-page` point to `community-files` for writing the files they find missing (#4).
 
 ## [0.2.0] - 2026-12-06
 
