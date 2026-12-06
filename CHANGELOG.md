@@ -9,6 +9,8 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-06
+
 ### Fixed
 
 - `community-files` now flags Contributor Covenant 3.0's `[NOTE: …]` placeholders, not just 2.x's
@@ -62,7 +64,8 @@ version with the date and bumps `plugin.json` to match.
   alt text, badge count and kind, first code block position, oversize media, dark-mode logos, the 500 KiB limit,
   unproven adjectives and community files.
 
-[Unreleased]: https://github.com/mtblck/front-door/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mtblck/front-door/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/mtblck/front-door/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mtblck/front-door/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mtblck/front-door/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mtblck/front-door/releases/tag/v0.1.0
