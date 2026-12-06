@@ -4,7 +4,7 @@
 // Reports; never edits. Exit code 1 if any error-level finding.
 
 import { readFileSync, existsSync, statSync } from 'node:fs'
-import { dirname, resolve, join } from 'node:path'
+import { dirname, resolve, join, basename } from 'node:path'
 
 const args = process.argv.slice(2)
 const json = args.includes('--json')
@@ -170,6 +170,95 @@ prose.forEach((l, i) => {
   if (m && !isName) add('info', 'wording', `"${m[0]}": replace with a fact or a number, or drop it`, i + 1)
   if (/\b(coming soon|TBD|TODO|lorem ipsum)\b/i.test(l)) add('warn', 'unfinished', 'Unfinished section text', i + 1)
 })
+
+// Commands in shell code blocks: the scripts, make targets and repo files they name must exist.
+// A README in .github/ or docs/ describes the repo one level up.
+const repoRoot = ['.github', 'docs'].includes(basename(root)) ? dirname(root) : root
+{
+  const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')) } catch { return null } }
+  const makeTargets = (dir) => {
+    const mf = ['GNUmakefile', 'makefile', 'Makefile'].map((f) => join(dir, f)).find((f) => existsSync(f))
+    if (!mf) return null
+    const src = readFileSync(mf, 'utf8')
+    const targets = new Set()
+    for (const m of src.matchAll(/^([^\s:#=][^:=#]*?)\s*::?(?!=)/gm)) for (const t of m[1].split(/\s+/)) targets.add(t)
+    return { targets, open: /^-?include\s/m.test(src) || [...targets].some((t) => t.includes('%')) }
+  }
+  const rel = (dir) => (dir === repoRoot ? 'the repo root' : dir.slice(repoRoot.length + 1))
+  const shellLang = /^(bash|sh|shell|zsh|console|shell-session|sh-session)$/i
+  const runners = new Set(['node', 'python', 'python3', 'bash', 'sh', 'zsh', 'tsx', 'ruby', 'perl'])
+  const stopFlags = new Set(['-m', '-c', '-e', '-p', '--eval', '--print'])
+  const pkgRunners = new Set(['npm', 'pnpm', 'yarn', 'bun'])
+  const scopeFlags = /^(--prefix|-C|--dir|-w|--workspace|--filter|--cwd|-F)(=|$)/
+
+  let fence = null, lang = '', prompt = false, base = repoRoot, pending = '', pendingLine = 0
+  const check = (cmdLine, lineNo) => {
+    if (/\{\{|<[a-z_-]+>/i.test(cmdLine)) return
+    for (const seg of cmdLine.split(/&&|\|\||;|\|/)) {
+      const words = seg.trim().split(/\s+/).map((w) => w.replace(/^["']|["']$/g, '')).filter(Boolean)
+      while (words.length && (/^[A-Z_][A-Z0-9_]*=/.test(words[0]) || words[0] === 'sudo')) words.shift()
+      const [cmd, ...rest] = words
+      if (!cmd) continue
+      if (cmd === 'cd') {
+        const target = rest[0] && rest[0] !== '-' ? resolve(base, rest[0]) : null
+        // A directory that isn't here is the one just cloned: the repo root.
+        base = target && existsSync(target) && statSync(target).isDirectory() && target.startsWith(repoRoot) ? target : repoRoot
+        continue
+      }
+      if (pkgRunners.has(cmd)) {
+        if (rest.some((w) => scopeFlags.test(w))) continue
+        const args = rest.filter((w) => !w.startsWith('-'))
+        let script = null
+        if ((args[0] === 'run' || args[0] === 'run-script') && args[1]) script = args[1]
+        else if (args[0] === 'test' && cmd !== 'bun') script = 'test'
+        if (!script) continue
+        if (cmd === 'bun' && /[/.]/.test(script)) continue
+        const pkg = readJson(join(base, 'package.json'))
+        if (!pkg) add('warn', 'command', `\`${cmd} ${args[0]}${script === 'test' && args[0] === 'test' ? '' : ' ' + script}\`, but no package.json in ${rel(base)}`, lineNo)
+        else if (!pkg.scripts?.[script]) add('warn', 'command', `\`${cmd} ${args[0] === 'test' ? 'test' : 'run ' + script}\`: no "${script}" script in ${rel(base) === 'the repo root' ? '' : rel(base) + '/'}package.json`, lineNo)
+        continue
+      }
+      if (cmd === 'make') {
+        if (rest.some((w) => /^(-C|-f|--directory|--file|--makefile)/.test(w))) continue
+        const goals = rest.filter((w) => !w.startsWith('-') && !w.includes('='))
+        const mk = makeTargets(base)
+        if (!mk) add('warn', 'command', `\`make${goals.length ? ' ' + goals.join(' ') : ''}\`, but no Makefile in ${rel(base)}`, lineNo)
+        else if (!mk.open) for (const g of goals) if (!mk.targets.has(g)) add('warn', 'command', `\`make ${g}\`: no "${g}" target in the Makefile`, lineNo)
+        continue
+      }
+      let path = null
+      if (/^\.\.?\//.test(cmd) && cmd !== './configure') path = cmd
+      else if (runners.has(cmd)) {
+        for (const w of rest) {
+          if (stopFlags.has(w)) break
+          if (w.startsWith('-')) continue
+          path = w
+          break
+        }
+      }
+      // Only paths with a folder in them: a bare file name is often one the reader creates.
+      if (!path || !path.includes('/') || /^[a-z]+:\/\/|[*?$~]/i.test(path)) continue
+      if (!existsSync(resolve(base, path))) add('warn', 'command', `\`${cmd}\` runs ${path}, which isn't in ${rel(base)}`, lineNo)
+    }
+  }
+  lines.forEach((l, i) => {
+    const f = l.match(/^\s*(```+|~~~+)\s*([\w-]*)/)
+    if (f && !fence) { fence = f[1]; lang = f[2]; prompt = /console|session/i.test(lang); base = repoRoot; pending = ''; return }
+    if (f && fence && l.trim().startsWith(fence)) { fence = null; return }
+    if (!fence || !shellLang.test(lang)) return
+    let cmdLine = l.trim()
+    if (prompt || /^[$%] /.test(cmdLine)) {
+      if (!pending && !/^[$%] /.test(cmdLine)) return
+      cmdLine = cmdLine.replace(/^[$%] /, '')
+    }
+    if (!pending && (cmdLine.startsWith('#') || !cmdLine)) return
+    cmdLine = cmdLine.replace(/\s+#.*$/, '')
+    if (!pending) pendingLine = i + 1
+    if (cmdLine.endsWith('\\')) { pending += cmdLine.slice(0, -1) + ' '; return }
+    check(pending + cmdLine, pendingLine)
+    pending = ''
+  })
+}
 
 // Sections and community files.
 const has = (re) => headings.some((h) => re.test(h.text)) || re.test(text)

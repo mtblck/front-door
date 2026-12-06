@@ -92,7 +92,9 @@ Badges are trust signals only when they are **live, linked and few**.
   distro, every shell) into `<details>`.
 - Then the **smallest complete example** that produces a visible result, and
   what the reader should see. Every snippet must run as written: imports
-  included, no `...` in places that matter, real option names.
+  included, no `...` in places that matter, real option names. Every
+  `npm run`, `make` target and repo script a block names must exist in the
+  repo; the checker flags the ones that don't.
 - State requirements once, up front: runtime versions, OS support, browser
   support, hardware.
 - Use the language tag on every fence (```` ```bash ````, ```` ```ts ````) so
@@ -229,3 +231,4 @@ The `repo-page` skill's guidelines cover these in full, with a checker.
 - [ ] No banned adjectives without evidence; American English
 - [ ] Every link and relative path resolves; every snippet runs
 - [ ] About, topics, website and social preview set
+- [ ] Every command in a shell block names a script, target or file that exists

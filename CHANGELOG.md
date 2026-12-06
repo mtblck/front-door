@@ -17,6 +17,8 @@ version with the date and bumps `plugin.json` to match.
 - `check-repo-page.mjs`: a zero-dependency checker for the above. It reads the repo plus JSON saved from GitHub's
   API, and flags an empty or mismatched About, missing topics or website, no or stale releases, missing community
   files, issue templates GitHub won't count, and manifest descriptions, keywords and links that don't match (#2).
+- Checker `command` rule: warns when a shell code block runs an `npm`/`pnpm`/`yarn`/`bun` script, a `make`
+  target or a repo script that doesn't exist, following `cd` into subfolders (#1).
 
 ### Changed
 
