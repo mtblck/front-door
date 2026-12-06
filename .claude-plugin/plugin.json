@@ -1,6 +1,6 @@
 {
   "name": "front-door",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Everything a visitor sees before they clone a GitHub repo. readme writes, rewrites or reviews the README as a trustworthy landing page from guidelines drawn from 49 widely used projects, a template and a zero-dependency checker, and flags commits that leave the README out of date. repo-page reviews and fixes the About text, website, topics, social preview, releases, community files and npm, PyPI or crates.io page so they match the README. community-files writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms and the PR template from the repo's own facts. media makes the README's hero image and a looping GIF per feature, captured from the running app with Playwright or drawn as animated explainers, with a checker for size, length, looping and alt text.",
   "author": { "name": "mtblck" },
   "license": "MIT",
