@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="scene" content="800x450">
+<title>repo-page: explainer scene</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+.side { left: 40px; top: 98px; width: 300px; height: 322px }
+.row { position: relative; margin-bottom: 16px }
+.slot { height: 44px; border-radius: 10px; border: 2px dashed var(--coral); background: var(--coral-t); position: relative;
+  animation: bfix .3s 3.3s both }
+.slot .fill { position: absolute; inset: 8px 10px; opacity: 0; animation: fade .3s 3.3s both }
+.slot .fill .bar { height: 9px; margin-bottom: 7px; background: var(--ink); opacity: .75 }
+.web { display: flex; align-items: center; gap: 8px; height: 18px }
+.web i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted) }
+.web .bar { margin: 0; width: 55%; background: var(--line); animation: tolink .3s 3.6s both }
+.chips { position: relative; height: 26px }
+.chip.bad, .chip.fixed { position: absolute; left: 0; top: 0 }
+.chip.bad { background: var(--coral-t); color: #b2442a; animation: fadeout .2s 3.9s both }
+.chip.fixed { opacity: 0; animation: fade .2s 3.9s both }
+.chip.more { opacity: 0 }
+.m1 { position: absolute; left: 92px; top: 0; animation: rise .25s 4.05s both }
+.m2 { position: absolute; left: 160px; top: 0; animation: rise .25s 4.15s both }
+.pkg { font: 500 11.5px Mono; color: var(--muted); position: relative; height: 18px }
+.pkg .v { color: #b2442a; animation: fadeout .2s 4.2s both }
+.pkg .v2 { position: absolute; left: 104px; top: 4px; width: 120px; height: 9px; border-radius: 5px; background: var(--green-2); opacity: 0;
+  animation: fade .2s 4.2s both }
+.pin { right: 12px }
+.p1 { top: 52px; animation: pop .35s 1.35s both, good .3s 3.3s both }
+.p2 { top: 172px; animation: pop .35s 1.85s both, good .3s 3.9s both }
+.p3 { top: 238px; animation: pop .35s 2.35s both, good .3s 4.2s both }
+.p1 b { animation: fadeout .2s 3.3s both } .p1 s { animation: fade .2s 3.3s both }
+.p2 b { animation: fadeout .2s 3.9s both } .p2 s { animation: fade .2s 3.9s both }
+.p3 b { animation: fadeout .2s 4.2s both } .p3 s { animation: fade .2s 4.2s both }
+.t1 { left: 360px; top: 98px; width: 400px; height: 322px }
+.c1 { animation: type .8s .1s steps(36) both }
+.f1 { animation: rise .25s 1.4s both, dim .3s 3.3s both }
+.f2 { animation: rise .25s 1.9s both, dim .3s 3.9s both }
+.f3 { animation: rise .25s 2.4s both, dim .3s 4.2s both }
+.c2 { position: absolute; left: 18px; top: 196px; animation: type .7s 2.9s steps(36) both }
+.done { position: absolute; left: 18px; top: 220px; opacity: 0; animation: rise .3s 4.5s both }
+.all { animation: out .5s 5.9s both }
+@keyframes type { to { width: 340px } }
+@keyframes bfix { to { border-color: transparent; background: transparent } }
+@keyframes tolink { to { background: var(--green-2) } }
+</style>
+</head>
+<body>
+<div class="all">
+  <div class="cap"><code>repo-page</code> makes the rest of the page <b>match the README</b></div>
+  <div class="sub">The About box, website, topics and package manifest, checked against GitHub's own data.</div>
+  <div class="card side">
+    <div class="row"><div class="label">About</div><div class="slot"><div class="fill"><div class="bar" style="width: 92%"></div><div class="bar" style="width: 60%"></div></div></div></div>
+    <div class="row web"><i></i><span class="bar"></span></div>
+    <div class="row"><div class="label">Topics</div><div class="chips"><span class="chip bad">Image Tools</span><span class="chip fixed">image-tools</span><span class="chip more m1">browser</span></div></div>
+    <div class="row" style="margin-top: 22px"><div class="label">package.json</div><div class="pkg">"description": <span class="v">"Utilities"</span><span class="v2"></span></div></div>
+    <div class="pin p1"><b>!</b><s>✓</s></div><div class="pin w p2"><b>!</b><s>✓</s></div><div class="pin w p3"><b>!</b><s>✓</s></div>
+  </div>
+  <div class="term t1">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="typed c1"><span class="p">$</span> node check-repo-page.mjs . --github gh/</div>
+    <div class="line e f1"><span class="t">error</span> The About description is empty: search…</div>
+    <div class="line w f2"><span class="t">warn</span> Topic "Image Tools" isn't lowercase…</div>
+    <div class="line w f3"><span class="t">warn</span> package.json description ("Utilities")…</div>
+    <div class="typed c2"><span class="p">$</span> node check-repo-page.mjs . --github gh/</div>
+    <div class="done ok">No findings.</div>
+  </div>
+</div>
+</body>
+</html>

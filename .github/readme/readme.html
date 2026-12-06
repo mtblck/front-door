@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="scene" content="800x450">
+<title>readme: explainer scene</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+.doc { left: 40px; top: 98px; width: 300px; height: 322px }
+.h1 { height: 18px; width: 58%; background: var(--ink); border-radius: 6px; margin: 4px auto 12px }
+.img { height: 80px; border-radius: 12px; border: 2px dashed var(--coral); background: var(--coral-t); margin: 6px 0 14px;
+  position: relative; overflow: hidden; animation: bfix .4s 3.55s both }
+.img .fixed { position: absolute; inset: 0; background: linear-gradient(135deg, var(--tint), #bfe0d3); animation: fade .4s 3.55s both }
+.img .fixed:after { content: ""; position: absolute; left: 26px; bottom: 10px; width: 110px; height: 40px; background: var(--green);
+  clip-path: polygon(0 100%, 35% 20%, 55% 60%, 75% 35%, 100% 100%) }
+.link { width: 34%; background: var(--coral); animation: tolink .3s 3.25s both }
+.word { width: 22%; background: var(--amber); animation: toword .3s 3.85s both }
+.scan { position: absolute; left: 0; right: 0; top: -30px; height: 30px; border-bottom: 2px solid var(--green);
+  background: linear-gradient(180deg, rgba(29, 92, 75, 0), rgba(29, 92, 75, .22)); animation: scan 1.9s .85s cubic-bezier(.45, .05, .55, .95) both }
+.pin { right: 8px }
+.p1 { top: 104px; animation: pop .35s 1.25s both, good .3s 3.55s both }
+.p2 { top: 207px; animation: pop .35s 1.75s both, good .3s 3.25s both }
+.p3 { top: 258px; animation: pop .35s 2.25s both, good .3s 3.85s both }
+.p1 b { animation: fadeout .2s 3.55s both } .p1 s { animation: fade .2s 3.55s both }
+.p2 b { animation: fadeout .2s 3.25s both } .p2 s { animation: fade .2s 3.25s both }
+.p3 b { animation: fadeout .2s 3.85s both } .p3 s { animation: fade .2s 3.85s both }
+.doc .pill { left: 50%; bottom: 16px; animation: popx .4s 4.25s both }
+.t1 { left: 360px; top: 98px; width: 400px; height: 322px }
+.c1 { animation: type .7s .1s steps(32) both }
+.f1 { animation: rise .25s 1.3s both, dim .3s 3.55s both }
+.f2 { animation: rise .25s 1.8s both, dim .3s 3.25s both }
+.f3 { animation: rise .25s 2.3s both, dim .3s 3.85s both }
+.c2 { position: absolute; left: 18px; top: 196px; animation: type .6s 2.75s steps(32) both }
+.done { position: absolute; left: 18px; top: 220px; opacity: 0; animation: rise .3s 4.2s both }
+.all { animation: out .5s 5.5s both }
+@keyframes scan { to { top: 330px } }
+@keyframes type { to { width: 300px } }
+@keyframes popx { 0% { transform: translateX(-50%) scale(0) } 70% { transform: translateX(-50%) scale(1.15) } 100% { transform: translateX(-50%) scale(1) } }
+@keyframes bfix { to { border-color: transparent } }
+@keyframes tolink { to { background: var(--green-2) } }
+@keyframes toword { to { background: var(--line) } }
+</style>
+</head>
+<body>
+<div class="all">
+  <div class="cap"><code>readme</code> checks a README <b>like a reviewer</b></div>
+  <div class="sub">Missing images, broken links and empty words, found and fixed before a visitor sees them.</div>
+  <div class="card doc">
+    <div class="h1"></div>
+    <div class="bar" style="width: 86%; margin: 0 auto 6px"></div>
+    <div class="bar" style="width: 62%; margin: 0 auto 14px"></div>
+    <div class="img"><div class="fixed"></div></div>
+    <div class="bar" style="width: 92%"></div>
+    <div><span class="bar ib" style="width: 40%; margin-right: 6px"></span><span class="bar ib link"></span></div>
+    <div class="bar" style="width: 76%; margin-top: 10px"></div>
+    <div><span class="bar ib" style="width: 30%; margin-right: 6px"></span><span class="bar ib word"></span><span class="bar ib" style="width: 30%; margin-left: 6px"></span></div>
+    <div class="bar" style="width: 84%; margin-top: 10px"></div>
+    <div class="pin p1"><b>!</b><s>✓</s></div><div class="pin p2"><b>!</b><s>✓</s></div><div class="pin w p3"><b>!</b><s>✓</s></div>
+    <div class="scan"></div>
+    <div class="pill">✓ No findings</div>
+  </div>
+  <div class="term t1">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="typed c1"><span class="p">$</span> node check-readme.mjs README.md</div>
+    <div class="line e f1"><span class="t">error</span> Image not found: missing.png</div>
+    <div class="line e f2"><span class="t">error</span> Link target not found: docs/setup.md</div>
+    <div class="line w f3"><span class="t">info</span> "blazing": replace with a fact or a number</div>
+    <div class="typed c2"><span class="p">$</span> node check-readme.mjs README.md</div>
+    <div class="done ok">No findings.</div>
+  </div>
+</div>
+</body>
+</html>

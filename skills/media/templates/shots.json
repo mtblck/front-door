@@ -1,0 +1,21 @@
+{
+  "url": "http://localhost:5173",
+  "viewport": { "width": 1280, "height": 800 },
+  "scale": 2,
+  "theme": "light",
+  "shots": [
+    {
+      "name": "add-item",
+      "alt": "Typing a task and pressing Add puts it at the top of the list",
+      "start": "/",
+      "setup": [{ "click": "text=Accept cookies" }],
+      "crop": "main",
+      "pad": 24,
+      "steps": [
+        { "type": "input[name=title]", "text": "Water the plants" },
+        { "click": "button:has-text('Add')", "wait": 600 }
+      ],
+      "hold": 1500
+    }
+  ]
+}

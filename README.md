@@ -18,6 +18,10 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
+<p align="center">
+  <img src=".github/readme/hero.png" alt="A repo page drawn in outline: the README with its hero image, the About box with topics, and the community files, each labeled with the Front Door skill that covers it: readme, media, repo-page and community-files" width="880">
+</p>
+
 A README is the first thing people see on a repo, and most decide in the first
 screen whether to trust it. Front Door gives Claude a set of rules for that
 screen and everything under it, a template to fill, and a checker that catches
@@ -25,17 +29,19 @@ what a reviewer would. Every rule comes from 49 READMEs of widely used projects
 (ripgrep, uv, Vite, esbuild, Bun, tldraw, Excalidraw, Immich and more) or from
 GitHub's and the package registries' own documentation.
 
-- **Three skills**: `readme` writes, rewrites or reviews the README; `repo-page`
-  checks that the About text, website, topics, social preview, latest release,
-  community files and npm, PyPI or crates.io page match it; `community-files`
-  writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms
-  and the PR template.
-- **Review first**: every skill have a mode that reports findings ranked by
+- **Four skills**: `readme` writes, rewrites or reviews the README; `media`
+  makes its hero image and a looping GIF per feature; `repo-page` checks that
+  the About text, website, topics, social preview, latest release, community
+  files and npm, PyPI or crates.io page match it; `community-files` writes or
+  reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms and the PR
+  template.
+- **Review first**: every skill has a mode that reports findings ranked by
   what a visitor notices first and changes nothing.
 - **Facts only**: every claim traces to the code, a doc or a measurement with
   its method. No invented users, benchmarks or download counts.
 - **Checkers you can run without Claude**: Node 18+, zero dependencies, read
-  only local files.
+  only local files. Only `media`'s renderers need more: Playwright's Chromium
+  and FFmpeg.
 - **Asks before going public**: README changes go in a draft PR; About text,
   topics and the social preview are proposed, not changed.
 
@@ -55,9 +61,45 @@ or on its own:
 /plugin install front-door@front-door
 ```
 
-Then ask for it in words ("make this README look professional", "review our
-repo page") or run `/front-door:readme`, `/front-door:repo-page` or
-`/front-door:community-files` (add `review` to report only).
+Then ask for it in words ("make this README look professional", "make GIFs of
+the main features", "review our repo page") or run `/front-door:readme`,
+`/front-door:media`, `/front-door:repo-page` or `/front-door:community-files`
+(add `review` to report only).
+
+## What it does
+
+The loops below were made with the `media` skill: each is an HTML scene in
+[`.github/readme/`](.github/readme), rendered frame by frame. The commands and
+output in them are real runs of the checkers on their test fixtures.
+
+### `readme`
+
+Writes the README from a template drawn from the sample, or reviews the one you
+have, and checks it the way a reviewer would.
+
+<img src=".github/readme/readme.gif" alt="A README card is scanned while the checker lists a missing image, a broken link and a vague word; each is fixed, the card gets check marks and a second run prints No findings" width="800">
+
+### `media`
+
+Makes the hero image and one short loop per feature: recorded from the running
+app with Playwright, or, for work with nothing to film, drawn as an explainer
+in the project's brand.
+
+<img src=".github/readme/media.gif" alt="Frames fly from a terminal running render.mjs into an empty image slot in a README card, which fills with a playing loop; the media checker then prints No findings" width="800">
+
+### `repo-page`
+
+Checks the About text, website, topics, releases and package manifest against
+the README and GitHub's own data, and proposes the fixes.
+
+<img src=".github/readme/repo-page.gif" alt="A repo sidebar with an empty About box, a badly formed topic and a mismatched package.json description; the repo page checker flags all three, they are fixed, and a second run prints No findings" width="800">
+
+### `community-files`
+
+Writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms and
+the PR template from the repo's own commands and contacts.
+
+<img src=".github/readme/community-files.gif" alt="A file list with problems in the code of conduct, a bug template and SECURITY.md; the community files checker lists them, each gets a check mark, a pull request template is added, and a second run counts four community files" width="800">
 
 ## The checkers
 
@@ -128,6 +170,11 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
 | [`community-files/…/guidelines.md`](skills/community-files/references/guidelines.md) | CONTRIBUTING, SECURITY, code of conduct, issue forms, PR template, agent workflows |
 | [`community-files/templates/`](skills/community-files/templates) | Fill-in CONTRIBUTING, SECURITY, SUPPORT, PR template and issue forms |
 | [`check-community-files.mjs`](skills/community-files/scripts/check-community-files.mjs) | The community files checker |
+| [`media/SKILL.md`](skills/media/SKILL.md) | The media workflow: plan the shots, capture or draw, render, check |
+| [`media/…/guidelines.md`](skills/media/references/guidelines.md) | The hero, one loop per feature, the demo link, shot lists and explainer scenes |
+| [`media/templates/scene.html`](skills/media/templates/scene.html) | The starting point for an explainer scene |
+| [`render.mjs`](skills/media/scripts/render.mjs), [`capture.mjs`](skills/media/scripts/capture.mjs) | Render a scene, or record a running app, to a GIF |
+| [`check-media.mjs`](skills/media/scripts/check-media.mjs) | The media checker: size, length, looping, alt text, sources |
 
 ## Limits
 
@@ -136,6 +183,9 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
 - The checkers read Markdown and TOML with regular expressions, not full
   parsers, so unusual HTML or manifests can slip past them. They don't fetch
   anything; GitHub facts come from JSON you save first.
+- `media` can capture only what Claude can open: the project running locally, or a
+  site the environment's network allows. A GIF is what it can put in a README;
+  video plays there only as an upload you make in GitHub's editor.
 - They can't see the rendered page or the social preview image. Look at the README on GitHub in light and dark
   themes and at phone width before you merge.
 

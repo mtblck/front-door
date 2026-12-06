@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="scene" content="800x450">
+<title>media: explainer scene</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+.doc { left: 40px; top: 98px; width: 300px; height: 322px }
+.h1 { height: 16px; width: 54%; background: var(--ink); border-radius: 6px; margin: 2px auto 10px }
+.h2 { height: 12px; width: 36%; background: var(--ink); border-radius: 5px; margin: 14px 0 10px; opacity: .8 }
+.slot { position: relative; height: 128px; border-radius: 12px; border: 2px dashed var(--coral); background: var(--coral-t); overflow: hidden;
+  animation: bfix .3s 3.5s both }
+/* A tiny copy of a feature loop: a card being scanned, playing once the GIF lands. */
+.mini { position: absolute; inset: 0; background: var(--paper); opacity: 0; animation: fade .3s 3.5s both }
+.mini .c { position: absolute; left: 12px; top: 12px; width: 104px; height: 100px; border-radius: 8px; background: #fff;
+  box-shadow: 0 4px 10px -6px rgba(0, 0, 0, .3); overflow: hidden }
+.mini .c .bar { height: 6px; margin: 8px 10px 0 }
+.mini .c .scan { position: absolute; left: 0; right: 0; top: -12px; height: 12px; border-bottom: 2px solid var(--green);
+  background: linear-gradient(180deg, rgba(29, 92, 75, 0), rgba(29, 92, 75, .2)); animation: mscan 1s 3.6s ease-in-out 2 both }
+.mini .t { position: absolute; left: 128px; top: 12px; right: 12px; height: 100px; border-radius: 8px; background: var(--term) }
+.mini .t .bar { height: 5px; margin: 12px 10px 0; background: #3c5149 }
+.mini .t .bar.g { background: var(--term-ok); opacity: 0; animation: fade .2s 4.6s both }
+/* Frames fly from the terminal into the slot. */
+.frame { position: absolute; width: 58px; height: 33px; border-radius: 5px; background: #fff; border: 2px solid var(--green);
+  opacity: 0; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .35) }
+.frame:after { content: ""; position: absolute; left: 5px; top: 5px; width: 22px; height: 19px; border-radius: 3px; background: var(--line) }
+.frame:before { content: ""; position: absolute; right: 5px; top: 5px; width: 20px; height: 19px; border-radius: 3px; background: var(--term) }
+.fr1 { animation: fly 1s 1.6s both } .fr2 { animation: fly 1s 1.85s both } .fr3 { animation: fly 1s 2.1s both }
+.fr4 { animation: fly 1s 2.35s both } .fr5 { animation: fly 1s 2.6s both }
+.doc .pill { left: 50%; bottom: 16px; animation: popx .4s 4.7s both }
+.t1 { left: 360px; top: 98px; width: 400px; height: 322px }
+.c1 { animation: type .6s .1s steps(28) both }
+.o1 { animation: rise .25s 3.2s both }
+.o2 { animation: rise .25s 3.35s both }
+.c2 { margin-top: 14px; animation: type .6s 3.7s steps(28) both }
+.o3 { animation: rise .25s 4.5s both }
+.all { animation: out .5s 5.9s both }
+@keyframes type { to { width: 300px } }
+@keyframes bfix { to { border-color: transparent } }
+@keyframes mscan { to { top: 104px } }
+@keyframes fly {
+  0% { opacity: 0; left: 470px; top: 200px; transform: scale(.6) rotate(-4deg) }
+  15% { opacity: 1 }
+  85% { opacity: 1 }
+  100% { opacity: 0; left: 150px; top: 250px; transform: scale(1.2) rotate(0) }
+}
+@keyframes popx { 0% { transform: translateX(-50%) scale(0) } 70% { transform: translateX(-50%) scale(1.15) } 100% { transform: translateX(-50%) scale(1) } }
+</style>
+</head>
+<body>
+<div class="all">
+  <div class="cap"><code>media</code> shows what <b>you can't screenshot</b></div>
+  <div class="sub">A hero, a loop per feature and the demo link, captured from the app or drawn as an explainer.</div>
+  <div class="card doc">
+    <div class="h1"></div>
+    <div class="bar" style="width: 80%; margin: 0 auto 6px"></div>
+    <div class="h2"></div>
+    <div class="slot">
+      <div class="mini">
+        <div class="c"><div class="bar" style="width: 60%; background: var(--ink)"></div><div class="bar"></div><div class="bar" style="width: 70%"></div><div class="bar"></div><div class="bar" style="width: 50%"></div><div class="scan"></div></div>
+        <div class="t"><div class="bar" style="width: 70%"></div><div class="bar"></div><div class="bar" style="width: 55%"></div><div class="bar g" style="width: 40%"></div></div>
+      </div>
+    </div>
+    <div class="bar" style="width: 90%; margin-top: 14px"></div>
+    <div class="bar" style="width: 70%"></div>
+    <div class="pill">✓ Loops in the README</div>
+  </div>
+  <div class="frame fr1"></div><div class="frame fr2"></div><div class="frame fr3"></div><div class="frame fr4"></div><div class="frame fr5"></div>
+  <div class="term t1">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="typed c1"><span class="p">$</span> node render.mjs readme.html</div>
+    <div class="line o1">readme.gif  847 KB</div>
+    <div class="line o2">150 frames, 6 s at 25 fps, 1600x900</div>
+    <div class="typed c2"><span class="p">$</span> node check-media.mjs .</div>
+    <div class="line o3 ok">No findings.</div>
+  </div>
+</div>
+</body>
+</html>

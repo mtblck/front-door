@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="scene" content="800x450">
+<title>community-files: explainer scene</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+.tree { left: 40px; top: 98px; width: 300px; height: 322px; padding-top: 16px }
+.file { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--line);
+  font: 500 12.5px Mono; color: var(--ink) }
+.file:last-child { border-bottom: 0 }
+.file i { width: 14px; height: 17px; border-radius: 3px; border: 2px solid var(--muted); flex: none }
+.file .dir { color: var(--muted) }
+.file.new { opacity: 0; animation: rise .3s 4.2s both }
+.file.new i { border-color: var(--green) }
+.file.new span:last-child { color: var(--green) }
+.pin { right: 10px; top: 9px }
+.p1 { animation: pop .35s 1.3s both, good .3s 3.2s both }
+.p2 { animation: pop .35s 1.7s both, good .3s 3.5s both }
+.p3 { animation: pop .35s 2.1s both, good .3s 3.8s both }
+.p4 { background: var(--green); animation: pop .35s 4.3s both }
+.p1 b { animation: fadeout .2s 3.2s both } .p1 s { animation: fade .2s 3.2s both }
+.p2 b { animation: fadeout .2s 3.5s both } .p2 s { animation: fade .2s 3.5s both }
+.p3 b { animation: fadeout .2s 3.8s both } .p3 s { animation: fade .2s 3.8s both }
+.p4 s { opacity: 1 }
+.t1 { left: 360px; top: 98px; width: 400px; height: 322px }
+.c1 { animation: type .8s .1s steps(32) both }
+.f1 { animation: rise .25s 1.35s both, dim .3s 3.2s both }
+.f2 { animation: rise .25s 1.75s both, dim .3s 3.5s both }
+.f3 { animation: rise .25s 2.15s both, dim .3s 3.8s both }
+.f4 { animation: rise .25s 2.55s both, dim .3s 4.2s both }
+.c2 { position: absolute; left: 18px; top: 218px; animation: type .7s 3.0s steps(32) both }
+.done { position: absolute; left: 18px; top: 242px; opacity: 0; animation: rise .3s 4.6s both }
+.all { animation: out .5s 5.9s both }
+@keyframes type { to { width: 330px } }
+</style>
+</head>
+<body>
+<div class="all">
+  <div class="cap"><code>community-files</code> writes what <b>contributors look for</b></div>
+  <div class="sub">CONTRIBUTING, SECURITY, the code of conduct, issue forms and the PR template, from the repo's own facts.</div>
+  <div class="card tree">
+    <div class="file"><i></i><span>CONTRIBUTING.md</span></div>
+    <div class="file"><i></i><span>CODE_OF_CONDUCT.md</span><div class="pin p1"><b>!</b><s>✓</s></div></div>
+    <div class="file"><i></i><span><span class="dir">ISSUE_TEMPLATE/</span>bug.md</span><div class="pin p2"><b>!</b><s>✓</s></div></div>
+    <div class="file"><i></i><span>SECURITY.md</span><div class="pin w p3"><b>!</b><s>✓</s></div></div>
+    <div class="file"><i></i><span>LICENSE</span></div>
+    <div class="file new"><i></i><span>pull_request_template.md</span><div class="pin p4"><s>✓</s></div></div>
+  </div>
+  <div class="term t1">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="typed c1"><span class="p">$</span> node check-community-files.mjs .</div>
+    <div class="line e f1"><span class="t">error</span> CODE_OF_CONDUCT.md: Unfilled placeholder…</div>
+    <div class="line e f2"><span class="t">error</span> .github/ISSUE_TEMPLATE/bug.md: No name…</div>
+    <div class="line w f3"><span class="t">warn</span> SECURITY.md: Seems to send reports to…</div>
+    <div class="line i f4"><span class="t">info</span> Not found: pull request template</div>
+    <div class="typed c2"><span class="p">$</span> node check-community-files.mjs .</div>
+    <div class="done ok">4 community files, 3 issue template files</div>
+  </div>
+</div>
+</body>
+</html>

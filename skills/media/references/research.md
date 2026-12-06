@@ -1,0 +1,74 @@
+# What the sample showed about README media
+
+Evidence behind `guidelines.md`. Read it when you need to justify a choice or point at an example.
+
+## Sample
+
+The same 49 READMEs as the `readme` skill's sample (its `references/research.md` lists them), re-read on
+2026-12-06 from each repo's default branch. This pass looked only at images: every Markdown image and `<img>`,
+`<source>` and `<video>` tag, sorted by hand into what they show. Logos, banners without the product in them,
+sponsor logos, badges and contributor walls don't count as showing the project. Counts were made with a small
+script and checked by hand; treat them as rough shape, not statistics.
+
+## The numbers
+
+| Pattern | Count (of 49) |
+| --- | --- |
+| Shows the project working in an image (screenshot, recording or rendered output) | 22 |
+| Only a benchmark chart (esbuild, uv, Ruff, pnpm) | 4 |
+| No image of the project at all | 23, all libraries, frameworks, runtimes or tools whose output is code |
+| An image of the project in the first 40 lines | 13 |
+| Animated (GIF or video) | 7, all terminal tools: gum, Bubble Tea, lazygit, zoxide, Starship, HTTPie, Rich |
+| Three or more images of the project, one per feature | 6: bat, fzf, gum, lazygit, Rich, FastAPI |
+| An animation for each of three or more features | 3: gum (GIFs, about 13), lazygit (16 videos), Rich (6 GIFs among 22 images) |
+| A link to a live demo or playground | 5: Ruff (nav row), Zustand (line 21), Immich, Prettier, ripgrep; Excalidraw links its hosted app in the intro |
+| Illustrated explainers (drawn, not captured) | 0 |
+
+The animated count is lower than the 9 in the `readme` sample's table because this pass leaves out logos and
+badges.
+
+## What it means for the rules
+
+- **Show the thing working, near the top.** The projects people can see (apps, terminal UIs, CLIs with
+  colored output) show it, and 13 do it in the first screen: tldraw, Excalidraw, Hoppscotch and Supabase with
+  a full-width product shot; gum, Bubble Tea and lazygit with a recording; ripgrep, bat, fzf and GitHub CLI
+  with a screenshot of real output.
+- **A loop per feature is a terminal-tool pattern, and it works.** gum shows each command beside the GIF of
+  it running; lazygit shows each feature as a short captioned video; Rich shows each renderable beside its
+  output. Each loop sits under the heading of the feature it shows, and each shows one thing.
+- **Five to seven loops is not a norm.** Only 3 of 49 show three or more, and two of those show far more
+  than seven. The count should follow the features that have something to see, not a target.
+- **Libraries mostly show nothing, and that leaves room.** 23 show no image of the project. A library's code
+  sample is its demo, so an explainer is optional there; for a tool whose work is invisible (a plugin, a
+  linter, a checker), a drawn explainer is the only way to show it, which is why `media` makes them. None of
+  the 49 do this, so the explainer rules below rest on the capture rules and on GitHub's docs, not on a
+  count.
+- **A demo link is rare but strong where it exists.** Ruff puts its playground in the nav row; Zustand puts
+  its demo in the second paragraph. Only projects that host one can do it, so the rule is: link it if it
+  exists, never invent one.
+
+## GitHub's own limits and behavior
+
+- Uploaded images and GIFs can be up to 10 MB; uploaded videos up to 10 MB on a free plan and 100 MB on a
+  paid one, as `.mp4`, `.mov` or `.webm`. GitHub recommends H.264 because "video codec compatibility is
+  browser specific." ([Attaching files](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files),
+  read 2026-12-06)
+- Video plays in a README only as an uploaded attachment (lazygit's `<video src="https://github.com/user-attachments/…">`
+  is the pattern). Uploading is done by hand in the GitHub web editor, so Claude can't do it from a session;
+  a GIF committed to the repo is what Claude can ship.
+- GitHub stops animated images from autoplaying for anyone whose system asks for reduced motion, and anyone can
+  turn autoplay off in Accessibility settings; they then get play and pause buttons. So the first frame is
+  what some visitors see, and alt text is what a screen reader reads.
+  ([Changelog, 2022-05-19](https://github.blog/changelog/2022-05-18-option-to-prevent-animated-images-from-playing-automatically))
+
+## Rendering, measured in Claude's cloud sandbox (2026-12-06)
+
+- Playwright's Chromium and FFmpeg 6.1 are installed; gifski is not.
+- Stepping a scene's animations frame by frame and screenshotting each frame: 150 frames (6 s at 25 fps,
+  1600 by 900) in about 5 s.
+- A flat 6 s explainer at 1600 by 900 came to 850 KB as a GIF with a per-clip palette and no dithering, and
+  4.2 MB as a lossy animated WebP, so GIF is the default for drawn scenes.
+- Chromium's screencast paints at 1x whatever the device scale factor, so `capture.mjs` takes scaled
+  screenshots in a loop instead: about 20 frames a second for an 800 by 500 page at 2x.
+- The sandbox's network policy blocks most outside sites (a live product site returned 403), so capture runs
+  against the project started on localhost, or a host the environment allows.
