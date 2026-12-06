@@ -29,22 +29,23 @@ const theme = list.theme ?? 'light'
 needFfmpeg()
 const { chromium } = await loadPlaywright()
 
-// Drawn in the page so it is in every frame and looks the same on every machine.
+// Drawn in the page so it is in every frame and looks the same on every machine. Pointer events, not mouse
+// events: an app that calls preventDefault on pointerdown (drag handles, canvases) suppresses the mouse ones.
 const CURSOR = `(() => {
   const add = () => {
     const c = document.createElement('div')
     c.id = '__fd_cursor'
     c.style.cssText = 'position:fixed;left:-40px;top:-40px;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(20,20,20,.55);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);z-index:2147483647;pointer-events:none;transition:transform .12s'
     document.documentElement.appendChild(c)
-    addEventListener('mousemove', (e) => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px' }, true)
-    addEventListener('mousedown', (e) => {
+    addEventListener('pointermove', (e) => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px' }, true)
+    addEventListener('pointerdown', (e) => {
       c.style.transform = 'scale(.75)'
       const r = document.createElement('div')
       r.style.cssText = 'position:fixed;left:' + e.clientX + 'px;top:' + e.clientY + 'px;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid rgba(20,20,20,.45);z-index:2147483646;pointer-events:none'
       document.documentElement.appendChild(r)
       r.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => r.remove()
     }, true)
-    addEventListener('mouseup', () => { c.style.transform = '' }, true)
+    addEventListener('pointerup', () => { c.style.transform = '' }, true)
   }
   if (document.documentElement) add(); else addEventListener('DOMContentLoaded', add)
 })()`
@@ -67,6 +68,20 @@ async function step(page, s) {
     await page.mouse.move(x, y, { steps: 18 })
     await page.mouse.click(x, y)
     await page.keyboard.type(s.text ?? '', { delay: s.delay ?? 55 })
+  } else if (s.drag) {
+    // Press on the element, move by dx/dy in visible steps, release: sliders, split handles, canvases.
+    const [x, y] = await center(page, s.drag)
+    await page.mouse.move(x, y, { steps: 18 })
+    await page.waitForTimeout(150)
+    await page.mouse.down()
+    await page.mouse.move(x + (s.dx ?? 0), y + (s.dy ?? 0), { steps: s.steps ?? 30 })
+    await page.mouse.up()
+  } else if (s.fill) {
+    // Sets a value without typing, for inputs that have no keyboard path, such as a color picker.
+    // It may sit in a scrolled panel outside the crop, so bring it into view first.
+    const el = page.locator(s.fill).first()
+    await el.scrollIntoViewIfNeeded()
+    await el.fill(String(s.value ?? ''))
   } else if (s.press) await page.keyboard.press(s.press)
   else if (s.scroll !== undefined) await page.mouse.wheel(0, s.scroll)
   else if (s.waitFor) await page.locator(s.waitFor).first().waitFor()
@@ -83,6 +98,8 @@ try {
     const context = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: theme, reducedMotion: 'no-preference' })
     await context.addInitScript(CURSOR)
     const page = await context.newPage()
+    let recording = false
+    let recorder = null
     try {
       for (const s of shot.setup ?? []) await step(page, s)
       if (shot.start) await step(page, { goto: shot.start })
@@ -91,8 +108,8 @@ try {
       // deviceScaleFactor, but a screenshot's clip can scale it, at about 20 frames a second for an 800x500 page at 2x.
       const cdp = await context.newCDPSession(page)
       const frames = []
-      let recording = true
-      const recorder = (async () => {
+      recording = true
+      recorder = (async () => {
         while (recording) {
           const t = Date.now() / 1000
           // The clip is in page coordinates, so follow the scroll position, or a scrolled page records its top.
@@ -138,6 +155,8 @@ try {
       const seconds = (end - frames[0].t).toFixed(1)
       console.log(`${out}  ${(statSync(out).size / 1024).toFixed(0)} KB  ${seconds} s`)
     } catch (e) {
+      recording = false
+      await recorder?.catch(() => {})
       failed++
       await page.screenshot({ path: out.replace(/\.gif$/i, '') + '.failed.png' }).catch(() => {})
       console.error(`${shot.name}: ${e.message} (screenshot of where it stopped: ${out.replace(/\.gif$/i, '')}.failed.png)`)

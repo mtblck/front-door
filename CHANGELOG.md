@@ -9,6 +9,19 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- `capture.mjs` shot lists take `drag` (press on an element and move it by `dx`/`dy`: sliders, split handles,
+  canvases) and `fill` (set an input's value without typing, such as a color picker, scrolling it into view
+  first). (#17)
+
+### Fixed
+
+- `capture.mjs` draws its cursor from pointer events, so it follows drags in apps that call `preventDefault`
+  on `pointerdown` instead of freezing where the drag began. (#17)
+- A failed shot no longer crashes the whole run: the recorder stops before the page closes, and the other
+  shots still render. (#17)
+
 ## [0.5.0] - 2026-12-06
 
 ### Added
