@@ -83,7 +83,10 @@ Files next to this one:
    gh api -X PUT repos/<owner>/<repo>/topics -f 'names[]=cli' -f 'names[]=json'
    ```
 
-   then one draft PR with manifest and community file changes, and the social
+   Claude's cloud sandbox refuses repository settings writes (HTTP 403 from
+   its proxy). There, give the user these commands to run, or the edit
+   pencil next to About on the repo page, instead of retrying. Then open
+   one draft PR with manifest and community file changes, and the social
    preview file with upload steps (Settings → General → Social preview →
    Edit → Upload an image). Re-run the checker against freshly saved JSON and
    include its output.
