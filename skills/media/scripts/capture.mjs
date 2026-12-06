@@ -95,7 +95,10 @@ try {
       const recorder = (async () => {
         while (recording) {
           const t = Date.now() / 1000
-          const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { x: 0, y: 0, width: viewport.width, height: viewport.height, scale } })
+          // The clip is in page coordinates, so follow the scroll position, or a scrolled page records its top.
+          const { result } = await cdp.send('Runtime.evaluate', { expression: '[scrollX, scrollY]', returnByValue: true })
+          const [x, y] = result.value ?? [0, 0]
+          const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { x, y, width: viewport.width, height: viewport.height, scale } })
           frames.push({ t, data })
         }
       })()
