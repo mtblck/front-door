@@ -1,0 +1,4 @@
+[package]
+name = "gizmo"
+version = "0.1.0"
+keywords = ["image", "resize", "browser", "wasm", "fast", "thumbnails"]

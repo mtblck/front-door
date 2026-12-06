@@ -9,6 +9,20 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- `repo-page` skill: reviews, then on approval fixes, what surrounds the README: the About description, website,
+  topics, social preview, latest release, community files (LICENSE, CONTRIBUTING, SECURITY, code of conduct,
+  issue and PR templates) and the npm, PyPI or crates.io manifest fields, so they match the README tagline.
+- `check-repo-page.mjs`: a zero-dependency checker for the above. It reads the repo plus JSON saved from GitHub's
+  API, and flags an empty or mismatched About, missing topics or website, no or stale releases, missing community
+  files, issue templates GitHub won't count, and manifest descriptions, keywords and links that don't match.
+
+### Changed
+
+- `readme` no longer points to skills from other plugins; it hands the About text, topics, releases and registry
+  page to `repo-page`.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

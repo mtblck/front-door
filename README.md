@@ -1,7 +1,7 @@
 <h1 align="center">Front Door</h1>
 
 <p align="center">
-  A Claude Code plugin that writes and reviews GitHub READMEs as landing pages, from what widely used projects do.
+  A Claude Code plugin that writes and reviews GitHub READMEs and the repo page around them, from what widely used projects do.
 </p>
 
 <p align="center">
@@ -23,14 +23,16 @@ screen whether to trust it. Front Door gives Claude a set of rules for that
 screen and everything under it, a template to fill, and a checker that catches
 what a reviewer would. Every rule comes from 49 READMEs of widely used projects
 (ripgrep, uv, Vite, esbuild, Bun, tldraw, Excalidraw, Immich and more) or from
-GitHub's own documentation.
+GitHub's and the package registries' own documentation.
 
-- **Three modes**: `review` reports findings ranked by what a visitor notices
-  first; `write` fills the template from the repo's facts; the default improves
-  an existing README.
+- **Two skills**: `readme` writes, rewrites or reviews the README; `repo-page`
+  checks that the About text, website, topics, social preview, latest release,
+  community files and npm, PyPI or crates.io page match it.
+- **Review first**: both skills have a mode that reports findings ranked by
+  what a visitor notices first and changes nothing.
 - **Facts only**: every claim traces to the code, a doc or a measurement with
   its method. No invented users, benchmarks or download counts.
-- **A checker you can run without Claude**: Node 18+, zero dependencies, reads
+- **Checkers you can run without Claude**: Node 18+, zero dependencies, read
   only local files.
 - **Asks before going public**: README changes go in a draft PR; About text,
   topics and the social preview are proposed, not changed.
@@ -52,9 +54,10 @@ or on its own:
 ```
 
 Then ask for it in words ("make this README look professional", "review our
-README") or run `/front-door:readme` (`/front-door:readme review` to report only).
+repo page") or run `/front-door:readme` or `/front-door:repo-page` (add `review`
+to report only).
 
-## The checker
+## The checkers
 
 ```bash
 node skills/readme/scripts/check-readme.mjs README.md
@@ -76,6 +79,22 @@ info  wording       L5    "blazing": replace with a fact or a number, or drop it
 `--json` prints the same for scripts. It exits 1 when there's an error, so it
 can run in CI.
 
+The repo page checker reads the repo plus a folder of JSON saved from GitHub's
+API (`repo.json`, `release.json`, `community.json`; the skill shows the
+commands):
+
+```bash
+node skills/repo-page/scripts/check-repo-page.mjs . --github /tmp/gh
+```
+
+```
+error about          The About description is empty: search results and link previews show nothing
+warn  topics         No topics: they are how people browse GitHub by subject
+warn  manifest       package.json description ("Utilities") differs from the README tagline; ...
+info  release        No releases: the sidebar shows no version or date. ...
+info  community      Not found: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, PR template, SUPPORT
+```
+
 ## What's inside
 
 | File | What |
@@ -84,15 +103,20 @@ can run in CI.
 | [`guidelines.md`](skills/readme/references/guidelines.md) | The rules, in the order a visitor reads, and a checklist |
 | [`research.md`](skills/readme/references/research.md) | The sample, the counts and the examples behind the rules |
 | [`templates/README.md`](skills/readme/templates/README.md) | The fill-in template, with notes for libraries, CLIs, apps and monorepos |
-| [`check-readme.mjs`](skills/readme/scripts/check-readme.mjs) | The checker |
+| [`check-readme.mjs`](skills/readme/scripts/check-readme.mjs) | The README checker |
+| [`repo-page/SKILL.md`](skills/repo-page/SKILL.md) | The repo page workflow: gather, check, propose, apply on approval |
+| [`repo-page/…/guidelines.md`](skills/repo-page/references/guidelines.md) | About, website, topics, social preview, releases, community files, registry page |
+| [`repo-page/…/research.md`](skills/repo-page/references/research.md) | The GitHub and registry docs behind each rule, with dates |
+| [`check-repo-page.mjs`](skills/repo-page/scripts/check-repo-page.mjs) | The repo page checker |
 
 ## Limits
 
 - The sample is a snapshot from December 2026 of popular, mostly developer-facing
   projects. It shows what established projects do, not what converts best.
-- The checker reads Markdown with regular expressions, not a full parser, so
-  unusual HTML can slip past it. It doesn't fetch remote images or links.
-- It can't see the rendered page. Look at the README on GitHub in light and dark
+- The checkers read Markdown and TOML with regular expressions, not full
+  parsers, so unusual HTML or manifests can slip past them. They don't fetch
+  anything; GitHub facts come from JSON you save first.
+- They can't see the rendered page or the social preview image. Look at the README on GitHub in light and dark
   themes and at phone width before you merge.
 
 ## Contributing
@@ -103,7 +127,7 @@ Changes to a rule should come with the evidence for it.
 git clone https://github.com/mtblck/front-door
 cd front-door
 claude plugin validate .
-node --test "skills/readme/scripts/test/*.test.mjs"
+node --test "skills/*/scripts/test/*.test.mjs"
 ```
 
 ## License

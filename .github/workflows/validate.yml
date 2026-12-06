@@ -22,5 +22,5 @@ jobs:
       - run: claude plugin validate .
       - name: Check scripts parse
         run: for f in skills/*/scripts/*.mjs; do node --check "$f"; done
-      - name: Test the checker
-        run: node --test "skills/readme/scripts/test/*.test.mjs"
+      - name: Test the checkers
+        run: node --test "skills/*/scripts/test/*.test.mjs"
