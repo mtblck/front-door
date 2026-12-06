@@ -9,6 +9,8 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Added
 
 - `repo-page` skill: reviews, then on approval fixes, what surrounds the README: the About description, website,
@@ -38,5 +40,6 @@ version with the date and bumps `plugin.json` to match.
   alt text, badge count and kind, first code block position, oversize media, dark-mode logos, the 500 KiB limit,
   unproven adjectives and community files.
 
-[Unreleased]: https://github.com/mtblck/front-door/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mtblck/front-door/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mtblck/front-door/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mtblck/front-door/releases/tag/v0.1.0
