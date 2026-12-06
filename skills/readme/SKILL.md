@@ -68,9 +68,9 @@ Files next to this one:
 3. **Write the first screen** before anything else: name, tagline (category
    noun + difference, same as About), badges (3 to 6, live, linked), nav row,
    hero media. If the media doesn't exist, say exactly what to capture and
-   offer to make it (a Playwright screenshot at deviceScaleFactor 2; a terminal
-   recording; a logo or illustration made for the project). Don't ship a
-   placeholder.
+   offer to make it with the `media` skill (a hero image and a short loop per
+   feature, captured from the running app or drawn as an explainer). Don't
+   ship a placeholder.
 4. **Fill the rest of the template** in order. Delete optional sections that
    have nothing true to say. Link out to docs instead of copying them; keep the
    README near the length of the sample's median (165 lines) unless the README
@@ -123,6 +123,10 @@ Keeps an existing README true after code changes; it doesn't restyle it.
    the README needs more than a sync, offer the default mode.
 
 ## Related skills
+
+- `media` (this plugin) makes the hero image and the feature loops: captured
+  from the running app, or drawn as explainers for projects with nothing to
+  film. In review mode, offer it when the first screen has no image.
 
 - `repo-page` (this plugin) reviews and fixes what surrounds the README: the
   About text, website, topics, social preview, releases, community files and

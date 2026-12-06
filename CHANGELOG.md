@@ -11,6 +11,16 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `media` skill: makes a README's hero image, one short looping GIF per feature and the link to try it. Features
+  with a screen are recorded from the running app with `capture.mjs` (a shot list of clicks and typing, a drawn
+  cursor, cropped and rendered at 2x); features with nothing to film are drawn as animated HTML explainer scenes
+  in the project's brand and rendered frame by frame with `render.mjs`. Needs Playwright's Chromium and FFmpeg
+  (#10).
+- `check-media.mjs`: a zero-dependency checker for GIFs over 5 MB or GitHub's 10 MB cap, loops over 10 s or that
+  play once, images without alt text, loops with no scene or shot list to re-render them from, no image in the
+  first 40 lines and an unlinked `homepage` (#10).
+- Front Door's own README now has a hero image and a loop for each skill, made with `media`, each with its own
+  layout so they don't read as one GIF repeated (#10).
 - A post-commit hook: after Claude runs `git commit`, Front Door checks whether the commit changed something the
   README describes (package name, `bin`, scripts, engines, license, Makefile targets, `.env.example`, new
   environment variables or CLI flags in code, deleted or renamed paths the README names, new skills) without
@@ -19,6 +29,11 @@ version with the date and bumps `plugin.json` to match.
 - `readme` skill `sync [since-ref]` mode: reviews code committed since the README last changed, reads the diff
   against the README and edits only the lines that are now wrong, or says none are (#9).
 - `check-readme-drift.mjs`: the zero-dependency checker behind both, usable on its own (#9).
+
+### Changed
+
+- `readme` offers the `media` skill when the first screen has no image, instead of describing what to capture
+  (#10).
 
 ## [0.3.1] - 2026-12-06
 

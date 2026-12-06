@@ -82,6 +82,8 @@ Badges are trust signals only when they are **live, linked and few**.
   may move.
 - Regenerate media when the UI changes. An outdated screenshot says
   "unmaintained" louder than anything else.
+- The `media` skill makes all of this (hero, one loop per feature, the demo
+  link) and has its own rules and checker: `skills/media/references/guidelines.md`.
 
 ## 5. Install and quick start
 

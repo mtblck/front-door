@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="scene" content="800x450">
+<title>readme: explainer scene</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+/* One big README with review notes in its margin. */
+.doc { left: 40px; top: 96px; width: 500px; height: 330px; padding: 22px 28px }
+.h1 { height: 20px; width: 46%; background: var(--ink); border-radius: 6px; margin: 2px auto 10px }
+.row { position: relative; height: 10px; margin-bottom: 11px }
+.row .bar { position: absolute; top: 0; margin: 0 }
+.img { position: relative; height: 92px; border-radius: 12px; border: 2px dashed var(--coral); background: var(--coral-t); margin: 6px 0 14px;
+  overflow: hidden; animation: bfix .4s 3.3s both }
+.img .fixed { position: absolute; inset: 0; background: linear-gradient(135deg, var(--tint), #bfe0d3); animation: fade .4s 3.3s both }
+.img .fixed:after { content: ""; position: absolute; left: 30px; bottom: 12px; width: 130px; height: 46px; background: var(--green);
+  clip-path: polygon(0 100%, 35% 20%, 55% 60%, 75% 35%, 100% 100%) }
+.hl { border-radius: 5px; animation: hl-link .3s 1.75s both, hl-off .3s 3.6s both }
+.hl.word { animation: hl-word .3s 2.25s both, hl-off .3s 3.9s both }
+.scan { position: absolute; left: 0; right: 0; top: -30px; height: 30px; border-bottom: 2px solid var(--green);
+  background: linear-gradient(180deg, rgba(29, 92, 75, 0), rgba(29, 92, 75, .18)); animation: scan 1.8s .5s cubic-bezier(.45, .05, .55, .95) both }
+.stamp { position: absolute; right: 22px; bottom: 20px; font: 800 15px Nunito; color: var(--green); border: 3px solid var(--green);
+  border-radius: 10px; padding: 4px 12px; transform: rotate(-6deg) scale(0); animation: stamp .35s 4.3s both }
+/* Margin notes, tied to the line they found. */
+.note { position: absolute; left: 566px; width: 196px; background: #fff; border-left: 4px solid var(--coral); border-radius: 10px;
+  padding: 8px 10px; font: 700 12.5px/1.35 Nunito; color: var(--ink); box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .35); opacity: 0 }
+.note .lv { display: block; font: 500 11px Mono; color: var(--coral); margin-bottom: 2px }
+.note.w { border-left-color: var(--amber) } .note.w .lv { color: #b07f12 }
+.note:before { content: ""; position: absolute; left: -30px; top: 16px; width: 26px; border-top: 2px dashed var(--edge) }
+.note .done { position: absolute; right: 8px; top: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: #fff;
+  font: 800 11px/18px Nunito; text-align: center; transform: scale(0) }
+.n1 { top: 196px; animation: note .3s 1.25s both, away .4s 3.45s both }
+.n2 { top: 262px; animation: note .3s 1.75s both, away .4s 3.75s both }
+.n3 { top: 340px; animation: note .3s 2.25s both, away .4s 4.05s both }
+.n2:before { top: 58px } .n3:before { top: 24px } .n1:before { top: 24px }
+.n1 .done { animation: pop .3s 3.15s both } .n2 .done { animation: pop .3s 3.45s both } .n3 .done { animation: pop .3s 3.75s both }
+.all { animation: out .5s 5.5s both }
+@keyframes scan { to { top: 340px } }
+@keyframes bfix { to { border-color: transparent } }
+@keyframes hl-link { to { background: var(--coral); opacity: 1 } }
+@keyframes hl-word { to { background: var(--amber) } }
+@keyframes hl-off { to { background: var(--line) } }
+@keyframes note { from { opacity: 0; transform: translateX(14px) } to { opacity: 1; transform: none } }
+@keyframes away { to { opacity: 0; transform: translateX(30px) } }
+@keyframes stamp { 0% { transform: rotate(-6deg) scale(2); opacity: 0 } 100% { transform: rotate(-6deg) scale(1); opacity: 1 } }
+</style>
+</head>
+<body>
+<div class="all">
+  <div class="cap"><code>readme</code> reads your README <b>like a reviewer</b></div>
+  <div class="sub">It writes from a template drawn from 49 widely used projects, then checks what a visitor would trip on.</div>
+  <div class="card doc">
+    <div class="h1"></div>
+    <div class="bar" style="width: 72%; margin: 0 auto 6px"></div>
+    <div class="bar" style="width: 50%; margin: 0 auto 14px"></div>
+    <div class="img"><div class="fixed"></div></div>
+    <div class="row"><span class="bar" style="left: 0; width: 94%"></span></div>
+    <div class="row"><span class="bar" style="left: 0; width: 38%"></span><span class="bar hl" style="left: 41%; width: 30%"></span></div>
+    <div class="row"><span class="bar" style="left: 0; width: 80%"></span></div>
+    <div class="row"><span class="bar" style="left: 0; width: 26%"></span><span class="bar hl word" style="left: 29%; width: 16%"></span><span class="bar" style="left: 48%; width: 34%"></span></div>
+    <div class="row"><span class="bar" style="left: 0; width: 66%"></span></div>
+    <div class="scan"></div>
+    <div class="stamp">No findings.</div>
+  </div>
+  <div class="note n1"><span class="lv">error</span>Image not found: missing.png<span class="done">✓</span></div>
+  <div class="note n2"><span class="lv">error</span>Link target not found: docs/setup.md<span class="done">✓</span></div>
+  <div class="note w n3"><span class="lv">info</span>"blazing": replace with a fact or a number<span class="done">✓</span></div>
+</div>
+</body>
+</html>
