@@ -82,8 +82,9 @@ the one you have, checks it against the code, and proposes the fixes as a patch.
 ### `media`
 
 Makes the hero image and one short loop per feature: recorded from the running
-app with Playwright, or, for work with nothing to film, drawn as an explainer
-in the project's brand.
+app with Playwright (signed in with a test account, private data blurred, in
+light, dark and phone variants if you want them), or, for work with nothing to
+film, drawn as an explainer in the project's brand.
 
 <img src=".github/readme/media.gif" alt="A pipeline: lines of a scene file light up, a film strip of frames rolls through render.mjs, and the finished loop starts playing in an empty image slot in a README" width="800">
 
@@ -245,7 +246,9 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
   Front Door's weighting of its own rules, not a measured score, and it
   compares names and versions, not behavior.
 - `media` can capture only what Claude can open: the project running locally, or a
-  site the environment's network allows. A GIF is what it can put in a README;
+  site the environment's network allows. Its redaction finds emails and common
+  token formats, not names or addresses; mask those by selector, and look at
+  the frames before you commit them. A GIF is what it can put in a README;
   video plays there only as an upload you make in GitHub's editor.
 - They can't see the rendered page or the social preview image. Look at the README on GitHub in light and dark
   themes and at phone width before you merge.

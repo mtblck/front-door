@@ -121,9 +121,18 @@ for (const r of refs) {
   if (moving) {
     const dir = dirname(path), stem = basename(path, extname(path))
     const sources = existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(stem + '.') && /\.(html|json)$/.test(f)) : []
-    const listed = existsSync(dir) && readdirSync(dir).some((f) => /shots\.json$/.test(f) && readFileSync(join(dir, f), 'utf8').includes(`"${stem}"`))
+    // A variant's GIF (report-dark.gif) comes from the shot named "report".
+    const names = stem.split('-').map((_, i, parts) => parts.slice(0, parts.length - i).join('-'))
+    const listed = existsSync(dir) && readdirSync(dir).some((f) => /shots\.json$/.test(f) && names.some((n) => readFileSync(join(dir, f), 'utf8').includes(`"${n}"`)))
     if (!sources.length && !listed) add('info', 'source', `${name} has no scene or shot list next to it (${stem}.html, or a shots.json naming "${stem}"); it can't be re-rendered when the feature changes`, r.line)
   }
+}
+
+// What a failed capture leaves behind is scratch, and can show private data: a page as it gave up.
+const readmeDir = join(root, '.github', 'readme')
+if (existsSync(readmeDir)) {
+  for (const f of readdirSync(readmeDir).filter((f) => /\.failed\.png$|^capture-report\.md$/.test(f)))
+    add('warn', 'scratch', `.github/readme/${f} is left from a failed capture; delete it rather than commit it`)
 }
 
 // The first screen: a still or a loop near the top, and a link to try it when the project has one.

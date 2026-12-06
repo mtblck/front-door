@@ -18,7 +18,7 @@ no skill may depend on another plugin's skills. mtblck/claude-marketplace pulls 
 `node skills/readme/scripts/audit-readme.mjs <repo dir> [--json | --patch]` ·
 `node skills/repo-page/scripts/check-repo-page.mjs <repo dir> --github <json dir>` ·
 `node skills/community-files/scripts/check-community-files.mjs <repo dir>` ·
-`node skills/media/scripts/check-media.mjs <repo dir>` · `node skills/media/scripts/render.mjs .github/readme/<scene>.html` · `claude --plugin-dir .` to try it.
+`node skills/media/scripts/check-media.mjs <repo dir>` · `node skills/media/scripts/capture.mjs <shots.json> [--check]` (test app: `skills/media/scripts/test/fixtures/app/server.mjs`) · `node skills/media/scripts/render.mjs .github/readme/<scene>.html` · `claude --plugin-dir .` to try it.
 
 ## Rules
 

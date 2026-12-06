@@ -54,11 +54,33 @@ something that happens on a server.
   The steps use selectors, so a re-run after a UI change still works.
 - **Seed real-looking data** from the project's fixtures or seed script. Never a real person's data, and never
   real credentials.
+- **Sign in with a test account.** Pages behind a login need a session: a Playwright storage state file
+  (`"storageState"`), a cookie file (`"cookies"`), or `"login"` steps that run once before the shots and are
+  never recorded. Passwords come from environment variables (`"env": "DEMO_PASSWORD"`), never from
+  `shots.json`. Storage state and cookie files hold live sessions: keep them out of git (Playwright's
+  authentication guide says the same).
+- **Wait for the page, not the clock.** A fixed `wait` that is long enough on one machine catches a spinner
+  on another. Wait on what the next frame needs: `until` a selector appears after a click, `gone` for a
+  spinner, `idle` for the network, `waitForText` for a message. Mouse steps already wait for their element to
+  be visible, the way Playwright's own actions do. Keep `wait` for pacing, so the eye can follow.
+- **Show the keys.** A shortcut is invisible in a recording, so each `press` puts a badge with its keys at the
+  bottom of the window (`"showKeys": false` turns it off). Write `Mod+K` for Ctrl on Windows and Linux and ⌘ on
+  a Mac.
+- **Blur what's private in every frame.** `"redact": ["email", "token"]` blurs emails, API keys, access
+  tokens, JWTs and long hex ids wherever they appear as text or in an input; `"mask"` blurs whatever a CSS
+  selector matches (avatars, account names, addresses). Redaction can't know a name or a street, so mask those,
+  and still look at the frames before they go in a commit.
 - **Crop to the part that matters,** with a little padding. A full 1280-wide window shrunk to 880 is hard to
   read.
-- **Light theme by default** (`"theme": "dark"` per shot list for a dark-first app). Don't make both: a GIF
-  can't switch with the visitor's theme unless it's in a `<picture>`, and two loops per feature doubles the
-  weight.
+- **Light theme by default**; `"theme": "dark"` for a dark-first app. Make both (`"variants": ["light",
+  "dark"]`) only when the app looks different enough in dark to matter, and put them in a `<picture>` with
+  `prefers-color-scheme` so each visitor gets one (21 of 49 sampled READMEs ship light and dark images this
+  way; `readme`'s `research.md`). A `phone` variant (393 by 852, mobile viewport) is for apps people use on a
+  phone, and for the website; a README is mostly read at desktop width.
+- **A failed shot says why.** `capture.mjs` keeps going, then lists each failure with the step, the reason
+  and a screenshot of the page as it gave up (the target outlined in red if it's there) in
+  `capture-report.md` next to `shots.json`. Read the screenshot before changing the selector. The report and
+  the `.failed.png` files are scratch: don't commit them.
 
 ### Shot lists
 
@@ -68,6 +90,14 @@ something that happens on a server.
   "viewport": { "width": 1280, "height": 800 },
   "scale": 2,
   "theme": "light",
+  "login": [
+    { "goto": "/login" },
+    { "type": "input[name=email]", "text": "demo@example.com" },
+    { "type": "input[name=password]", "env": "DEMO_PASSWORD" },
+    { "click": "button[type=submit]", "until": "nav" }
+  ],
+  "redact": ["email", "token"],
+  "variants": ["light", "dark"],
   "shots": [
     {
       "name": "add-item",
@@ -77,7 +107,7 @@ something that happens on a server.
       "crop": "main",
       "steps": [
         { "type": "input[name=title]", "text": "Water the plants" },
-        { "click": "button:has-text('Add')", "wait": 600 }
+        { "click": "button:has-text('Add')", "until": "li:has-text('Water the plants')", "wait": 400 }
       ],
       "hold": 1500
     }
@@ -85,12 +115,42 @@ something that happens on a server.
 }
 ```
 
-Steps: `goto`, `click`, `hover`, `type` (with `text`, typed at `delay` ms a key), `press` (a key),
-`scroll` (pixels), `drag` (a selector, moved by `dx` and `dy` pixels over `steps` mouse moves, default 30),
-`fill` (a selector and its `value`, set without typing, for a color picker or another input with no keyboard
-path), `waitFor` (a selector), each with an optional `wait` after. `crop` is a selector or
-`{ "x", "y", "width", "height" }`, measured at the end of the shot; `pad` defaults to 16. A shot that fails
-leaves `<name>.failed.png` showing where it stopped.
+**The list:** `url`; `viewport` (default 1280 by 800); `scale` (2); `fps` (25); `theme` (`light` or `dark`);
+`width` (the widest the GIF gets, 1600); `timeout` (how long a step waits, in ms, default 10000);
+`storageState` and `cookies` (paths next to `shots.json`); `login` (steps, run once in their own window);
+`mask` and `redact`; `showKeys`; `variants`; `shots`. Keys that start with `$` or `_` are notes.
+
+**A shot:** `name`; `alt`; `out` (default `<name>.gif`, next to `shots.json`); `start` (a path); `setup`
+(steps before recording); `steps`; `crop` (a selector or `{ "x", "y", "width", "height" }`, measured at
+the end of the shot) and `pad` (16); `lead` (ms before the first step, 600) and `hold` (ms after the last,
+1500); `width`; `mask` and `redact` (added to the list's); `variants` (replaces the list's); `theme` and
+`viewport`.
+
+**A step** has one action, and any step can add `wait` (ms after it), `until` (a selector to wait for after
+it, or `"idle"`) and `timeout`:
+
+| Action | Does |
+| --- | --- |
+| `goto` | Opens a path and waits for the network to settle |
+| `click`, `hover` | Moves the drawn cursor to the element (waiting for it to be visible), then clicks or rests |
+| `type` + `text` or `env` | Clicks the field and types, at `delay` ms a key (55) |
+| `press` | A key or shortcut: `Enter`, `Escape`, `Mod+K`, `Shift+Tab` |
+| `scroll` | Wheels by that many pixels where the mouse is |
+| `scrollTo` | Scrolls smoothly until the element is in view, at `block` (`center`) |
+| `drag` + `dx`, `dy` | Presses on the element and moves it over `steps` mouse moves (30) |
+| `fill` + `value` or `env` | Sets an input's value without typing, such as a color picker |
+| `select` + `value` or `label` | Picks an option in a `<select>` |
+| `waitFor`, `gone` | Waits until the element is visible, or hidden |
+| `waitForText`, `waitForUrl` | Waits for text on the page, or for the address to contain a string |
+| `idle` (`true`) | Waits until no request has been open for half a second |
+| `wait` alone | A pause |
+
+**Variants:** `light`, `dark`, `phone` (393 by 852), `tablet` (820 by 1180) and `desktop`, joined with a hyphen
+to combine (`phone-dark`), or `{ "name", "theme", "viewport", "scale", "isMobile" }`. Each variant writes
+`<name>-<variant>.gif`. `--variant <name>` records one.
+
+`capture.mjs --check` reads the list and reports every unknown key and bad value, without opening a browser;
+the full run checks it the same way first.
 
 ## 5. Explainer scenes
 
