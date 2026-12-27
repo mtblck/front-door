@@ -1,13 +1,16 @@
-// The page script that blurs private data while capture.mjs records. Zero dependencies: the functions in SCRIPT
-// are turned into source and run in the page, before the page's own scripts, in every frame that runs scripts.
+// The page script that blurs private data while capture.mjs records. The functions in SCRIPT are turned
+// into source and run in the page, before the page's own scripts, in every frame; hideBlind() finds the frames
+// where they can't.
 //
 // Elements that match a mask selector get a blur filter. Text that matches a redaction pattern gets a CSS
 // highlight that makes the glyphs transparent and leaves only a blurred shadow, or a filter on its element where
-// a highlight can't hide it (inputs, selects, SVG text, selected text). No text node, attribute or style is
+// a highlight can't hide it (inputs, selects, SVG text, selected or zoomed text). No text node, attribute or style is
 // changed, which breaks React and friends: the filter is a finished Web Animation, so it doesn't start or stop
 // the page's own transitions, and the highlight's rule is a constructed sheet, which a Content-Security-Policy
 // doesn't block. Everything is found again before every frame is taken.
 // It can't read images, canvases, CSS-generated text or closed shadow roots written in the HTML.
+
+import { within } from './lib.mjs'
 
 // Where the patterns match a run of texts read as one: [{ i, start, end }], one span for each text touched.
 export function matchSpans(texts, patterns) {
@@ -72,8 +75,13 @@ function findPrivate(root, patterns, hide) {
 // How far to blur an element so nothing in it reads: by its largest text, and by the size of its pictures.
 function blurFor(el, shadowOf) {
   let px = 10
-  // How much transforms enlarge an element on screen. SVG shapes have no layout size, so they count as unscaled.
-  const scaleOf = (e) => { const b = e.getBoundingClientRect(); return Math.sqrt((b.width * b.height) / (e.offsetWidth * e.offsetHeight)) || 1 }
+  // How much transforms and an SVG's viewBox enlarge an element on screen.
+  const scaleOf = (e) => {
+    const m = e.ownerSVGElement && e.getScreenCTM?.()
+    if (m) return Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1
+    const b = e.getBoundingClientRect(), cs = getComputedStyle(e)
+    return Math.sqrt((b.width * b.height) / ((e.offsetWidth ?? parseFloat(cs.width)) * (e.offsetHeight ?? parseFloat(cs.height)))) || 1
+  }
   const own = scaleOf(el)
   const visit = (e) => {
     const scale = e === el ? 1 : scaleOf(e) / own
@@ -148,6 +156,8 @@ function install(selectors, sources) {
     return sheet
   }
   const blur = blurrer()
+  // Elements around frames that can't blur themselves, found by hideBlind() from outside the page.
+  window.__fdBlind = new Set()
   // Updates a child frame: what its masks match, or null for one that can't blur itself, because it runs no
   // scripts or this one broke there. A cross-origin frame can't be asked, and sees to itself.
   const updateFrame = (f) => {
@@ -164,10 +174,11 @@ function install(selectors, sources) {
   const redact = (roots, wanted) => {
     if (CSS.highlights.get('fd-redact') !== hl) CSS.highlights.set('fd-redact', hl)
     hl.clear()
-    // The selection's colors are drawn over every highlight, so while there is one, blur elements instead.
+    // The selection's colors are drawn over every highlight, and a shadow doesn't grow with CSS zoom, so there
+    // blur elements instead.
     const selecting = getSelection()?.type === 'Range'
     const hide = (node, start, end) => {
-      const el = node.parentElement?.closest('text') ?? (selecting ? node.parentElement ?? node.getRootNode().host : null)
+      const el = node.parentElement?.closest('text') ?? (selecting || node.parentElement?.currentCSSZoom > 1 ? node.parentElement ?? node.getRootNode().host : null)
       if (el) wanted.add(el)
       else hl.add(new StaticRange({ startContainer: node, startOffset: start, endContainer: node, endOffset: end }))
     }
@@ -183,7 +194,7 @@ function install(selectors, sources) {
     if (!document.documentElement) return { seen: [], lost: [] }
     const roots = allRoots(shadowOf)
     const find = (s) => roots.flatMap((r) => [...r.querySelectorAll(s)]).map((el) => el.closest('text, select') ?? el)
-    const wanted = new Set(), blind = new Set(), seen = new Set(), masked = new Map()
+    const blind = new Set([...window.__fdBlind].filter((f) => f.isConnected)), wanted = new Set(blind), seen = new Set(), masked = new Map()
     if (patterns.length) redact(roots, wanted)
     for (const s of selectors) {
       const els = find(s)
@@ -224,9 +235,40 @@ export const badSelectors = (page, selectors) => page.evaluate((list) => list.fi
 export const maskError = (message) => Object.assign(new Error(message), { masking: true })
 export const lostError = (lost) => maskError(`Masking can't blur ${lost.join(', or ')}; mask a parent element instead`)
 
+// Finds the frames that can't blur themselves and has the page around them do it. A page can't tell from inside: a
+// frame sandboxed by its own response headers looks like any frame from another site. Its masks are installed but
+// never run, as no callback does. Returns the selectors that match in the others (`seen`), and whether it `hid` one.
+export async function hideBlind(page, frames = page.frames()) {
+  const seen = []
+  let hid = false
+  for (const f of frames) {
+    if (!f.parentFrame() || f.isDetached()) continue
+    const own = await within(f.evaluate(() => {
+      let runs = false
+      const t = new EventTarget()
+      t.addEventListener('x', () => { runs = true })
+      t.dispatchEvent(new Event('x'))
+      return runs && window.__fdMask().seen
+    }), 2000).catch(() => null)
+    if (own) { seen.push(...own); continue }
+    try {
+      const added = await within((async () => (await f.frameElement()).evaluate((el) => {
+        const w = el.ownerDocument.defaultView
+        return !w.__fdBlind.has(el) && Boolean(w.__fdBlind.add(el))
+      }))(), 2000)
+      hid ||= added
+    } catch (e) {
+      if (!f.isDetached() && !page.isClosed()) throw maskError(`Masking can't reach a frame (${e.message.split('\n')[0]})`)
+    }
+  }
+  return { seen, hid }
+}
+
 // Updates the masks and throws if something isn't blurred, or if they never got into the page.
 export async function assertMasked(page) {
+  const { seen } = await hideBlind(page)
   const r = await page.evaluate(() => (window.__fdMask ? window.__fdMask() : null))
   if (!r) throw maskError('Masking did not load in this page')
   if (r.lost.length) throw lostError(r.lost)
+  return [...seen, ...r.seen]
 }

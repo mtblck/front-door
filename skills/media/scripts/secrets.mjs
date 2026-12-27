@@ -11,7 +11,7 @@ const addressOf = (frame) => {
 
 // The addresses of the frames that have the keyboard: the focused one and every frame around it. The browser is
 // asked, in a script world of its own, since a page can change what its own functions say about it.
-async function focusedAddresses(page) {
+async function askFocused(page) {
   const found = [page.url()]
   for (const frame of page.frames()) {
     let cdp
@@ -40,6 +40,19 @@ async function focusedAddresses(page) {
   return found
 }
 
+// A frame that goes away or navigates while it's asked fails the whole round, so ask everything again: leaving it
+// out could miss the frame that has the keyboard.
+async function focusedAddresses(page) {
+  for (const until = Date.now() + 5000; ;) {
+    try {
+      return await within(askFocused(page), Math.max(1, until - Date.now()))
+    } catch (e) {
+      if (Date.now() >= until) throw new Error(`Can't tell which frame has the keyboard, so nothing more was typed (${e.message.split('\n')[0]})`)
+      await page.waitForTimeout(10)
+    }
+  }
+}
+
 export function readSecret(name) {
   const v = process.env[name]
   if (v === undefined) throw new Error(`Environment variable ${name} is not set`)
@@ -53,7 +66,7 @@ function check(addresses, name, named) {
 
 export async function typeSecret(page, name, named, delay) {
   for (const ch of readSecret(name)) {
-    check(await within(focusedAddresses(page), 5000), name, named)
+    check(await focusedAddresses(page), name, named)
     await page.keyboard.type(ch)
     if (delay) await page.waitForTimeout(delay)
   }

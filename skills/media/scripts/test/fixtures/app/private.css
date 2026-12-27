@@ -12,3 +12,4 @@ iframe { display: block; width: 380px; height: 40px; border: 0 }
 .scaled { display: inline-block; transform: scale(3); transform-origin: 0 50% }
 dialog { position: fixed; inset: 640px auto auto 0; margin: 0; padding: 0 0 0 10px; border: 0; color: #000; background: #fff }
 ::backdrop { background: none }
+.zoomed { display: block; zoom: 3; font-size: 8px; line-height: 13px }

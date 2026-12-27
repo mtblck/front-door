@@ -13,7 +13,7 @@
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve, dirname, relative } from 'node:path'
-import { maskScript, badSelectors, assertMasked, maskError, lostError } from './mask.mjs'
+import { maskScript, badSelectors, assertMasked, hideBlind, maskError, lostError } from './mask.mjs'
 import { repoOf, cantWrite } from './paths.mjs'
 import { trackNetwork, diagnose, targetOf, run, reasonOf } from './steps.mjs'
 import { within, needFfmpeg, loadPlaywright, encodeGif, encodeMp4, parseArgs } from './lib.mjs'
@@ -280,7 +280,9 @@ async function record(shot, variant, storageState, cookies) {
     state.where = 'before recording'
     await page.evaluate(() => document.fonts?.ready).catch(() => {})
     await ctx.idle(3000).catch(() => {})
-    if (masking) await assertMasked(page)
+    if (masking) for (const s of await assertMasked(page)) matched.add(s)
+    const loaded = new Set() // frames that loaded a page since the last screenshot
+    if (masking) page.on('framenavigated', (f) => { if (f.parentFrame()) loaded.add(f) })
     // Screenshots in a loop while the steps run: Chromium's screencast paints at 1x whatever the
     // deviceScaleFactor, but a screenshot's clip can scale it, at about 20 frames a second for an 800x500 page at 2x.
     const frames = []
@@ -289,7 +291,13 @@ async function record(shot, variant, storageState, cookies) {
       let cdp = await context.newCDPSession(page)
       for (let misses = 0; recording;) {
         try {
-          frames.push(await frameOf(cdp, viewport, scale, masking && matched))
+          const frame = await frameOf(cdp, viewport, scale, masking && matched)
+          // A frame that just loaded and can't blur itself may be readable in this one, so drop it.
+          const fresh = [...loaded]
+          loaded.clear()
+          const { seen, hid } = fresh.length ? await hideBlind(page, fresh) : { seen: [], hid: false }
+          for (const s of seen) matched.add(s)
+          if (!hid) frames.push(frame)
           misses = 0
         } catch (e) {
           // A page that is navigating drops a call or never answers it. Ask again, on a new connection.
@@ -327,9 +335,6 @@ async function record(shot, variant, storageState, cookies) {
     const size = `${(statSync(out).size / 1024).toFixed(0)} KB`
     rmSync(failShot, { force: true })
     console.log(`${rel(out)}  ${size}  ${seconds} s`)
-    // Frames from other origins only answer here.
-    for (const f of masks.length ? page.frames() : [])
-      for (const s of await within(f.evaluate(() => window.__fdMask?.().seen), 1000).catch(() => null) ?? []) matched.add(s)
     const unused = masks.filter((s) => !matched.has(s))
     if (unused.length) console.error(`${label}: nothing on the page matched the mask ${unused.map((s) => `"${s}"`).join(', ')}; check the frames`)
     return { label, ok: true, out: relative(here, out), size, seconds }

@@ -100,8 +100,8 @@ something that happens on a server.
   still look at the frames before they go in a commit.
 - **Read a shot list you didn't write before you record it.** `capture.mjs --check` prints the addresses it opens,
   the environment variables it types and any session file it signs in with. Variables are typed only into
-  localhost and the origins you name with `--url` or `--allow-origin`: the frame that has the keyboard is checked
-  before every character, so one on another site is refused. Pages have to be http or https, and every file a run
+  localhost and the origins you name with `--url` or `--allow-origin`: the frame that has the keyboard, and
+  every frame around it, is checked before every character, so one on another site is refused. Pages have to be http or https, and every file a run
   writes stays in the list's repo.
 - **Crop to the part that matters,** with a little padding. A full 1280-wide window shrunk to 880 is hard to
   read.

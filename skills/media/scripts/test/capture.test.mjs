@@ -83,10 +83,10 @@ test('masks and redaction reach every kind of element, under a strict style poli
   const dir = mkdtempSync(join(tmpdir(), 'fd-capture-mask-'))
   const url = `http://127.0.0.1:${server.address().port}`
   const file = join(dir, 'shots.json')
-  const write = (o) => writeFileSync(file, JSON.stringify({ url, viewport: { width: 600, height: 720 }, scale: 1, timeout: 1000, ...o }))
+  const write = (o) => writeFileSync(file, JSON.stringify({ url, viewport: { width: 600, height: 880 }, scale: 1, timeout: 1000, ...o }))
   const shot = (o) => ({ start: '/private', lead: 100, hold: 200, steps: [{ wait: 100 }], ...o })
   const hide = { redact: ['email'], mask: ['.name', '.card', '.not-here'] }
-  const rows = 17
+  const rows = 20
   const blurred = (f, last) => { const d = darkestRows(f, rows, last); assert.ok(d.every((v) => v > 170), `every row is blurred in ${f}: ${d}`) }
   try {
     write({ shots: [shot({ name: 'plain' }), shot({ name: 'hidden', ...hide }), shot({ name: 'selected', ...hide, start: '/private?selected' }), shot({ name: 'stuck', ...hide, steps: [{ click: '#nope' }] })] })
@@ -96,6 +96,12 @@ test('masks and redaction reach every kind of element, under a strict style poli
     assert.ok(plain.every((v) => v < 60), `every row is readable without masks: ${plain}`)
     blurred(join(dir, 'hidden.gif'))
     blurred(join(dir, 'selected.gif'))
+    // The last row's frame loads mid-recording: seen in the plain shot, blurred in every frame of the masked one.
+    write({ shots: [shot({ name: 'later-plain', start: '/private?later', hold: 1200 }), shot({ name: 'later', start: '/private?later', hold: 1200, ...hide })] })
+    assert.equal((await runCapture([file])).code, 0)
+    assert.ok(darkestRows(join(dir, 'later-plain.gif'), rows + 1)[rows] < 60)
+    const every = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', join(dir, 'later.gif'), '-vf', `crop=360:40:30:${rows * 40}`, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 1e8 })
+    assert.ok(Math.min(...[...Array(every.length / 14400).keys()].map((i) => Math.min(...every.subarray(i * 14400, (i + 1) * 14400)))) > 170)
     blurred(join(dir, 'stuck.failed.png'), [])
     assert.match(r.stderr, /hidden: nothing on the page matched the mask "\.not-here"/)
 
@@ -163,7 +169,7 @@ test('environment variables reach only the origins that are named, whatever the 
       shot('spoof-fill', `${other}/spoof`, { fill: '#p', env }),
       shot('widget', '/secrets', { type: '#widget', env }),
       shot('leaves', '/secrets', { type: '#leave', env, delay: 150 }),
-      shot('local', '/secrets', { type: '#local', env, delay: 5 }),
+      shot('local', '/secrets', { type: '#local', env, delay: 0 }),
       shot('local-fill', '/secrets', { fill: '#local', env }),
     ] })
     assert.equal(refused.code, 1, refused.stderr)

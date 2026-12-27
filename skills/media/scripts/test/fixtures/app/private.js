@@ -9,3 +9,5 @@ CSS.highlights.clear()
 CSS.highlights.set('found', new Highlight(range))
 if (location.search === '?selected') getSelection().selectAllChildren(document.body)
 document.querySelector('dialog').showModal()
+// Loads while the recording runs.
+if (location.search === '?later') setTimeout(() => { document.getElementById('later').innerHTML = '<iframe src="/sandboxed"></iframe>' }, 700)
