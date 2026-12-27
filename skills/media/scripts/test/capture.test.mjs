@@ -23,10 +23,10 @@ const skip = canRecord() ? false : 'needs Playwright and FFmpeg'
 const gifSize = (f) => { const b = readFileSync(f); return [b.readUInt16LE(6), b.readUInt16LE(8)] }
 // The darkest pixel of a GIF's last frame, 0 (black) to 255 (white).
 const darkest = (f) => Math.min(...execFileSync('ffmpeg', ['-loglevel', 'error', '-sseof', '-0.1', '-i', f, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-']))
-// The darkest pixel of each 40 px row of an image's last frame, 400 px wide.
+// The darkest pixel of each 40 px row of an image's last frame, right of the drawn cursor resting in the corner.
 const darkestRows = (f, rows, last = ['-sseof', '-0.1']) => {
-  const px = execFileSync('ffmpeg', ['-loglevel', 'error', ...last, '-i', f, '-frames:v', '1', '-vf', `crop=400:${rows * 40}:0:0`, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'])
-  return Array.from({ length: rows }, (_, i) => Math.min(...px.subarray(i * 40 * 400, (i + 1) * 40 * 400)))
+  const px = execFileSync('ffmpeg', ['-loglevel', 'error', ...last, '-i', f, '-frames:v', '1', '-vf', `crop=360:${rows * 40}:30:0`, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'])
+  return Array.from({ length: rows }, (_, i) => Math.min(...px.subarray(i * 40 * 360, (i + 1) * 40 * 360)))
 }
 const runCapture = (args, env = {}) => new Promise((r) => execFile(process.execPath, [capture, ...args], { env: { ...process.env, ...env }, timeout: 180000 }, (e, stdout, stderr) => r({ code: e ? e.code : 0, stdout, stderr })))
 
@@ -83,18 +83,19 @@ test('masks and redaction reach every kind of element, under a strict style poli
   const dir = mkdtempSync(join(tmpdir(), 'fd-capture-mask-'))
   const url = `http://127.0.0.1:${server.address().port}`
   const file = join(dir, 'shots.json')
-  const write = (o) => writeFileSync(file, JSON.stringify({ url, viewport: { width: 600, height: 440 }, scale: 1, timeout: 1000, ...o }))
+  const write = (o) => writeFileSync(file, JSON.stringify({ url, viewport: { width: 600, height: 560 }, scale: 1, timeout: 1000, ...o }))
   const shot = (o) => ({ start: '/private', lead: 100, hold: 200, steps: [{ wait: 100 }], ...o })
-  const hide = { redact: ['email'], mask: ['.name', '.not-here'] }
-  const rows = 10
+  const hide = { redact: ['email'], mask: ['.name', '.card', '.not-here'] }
+  const rows = 13
   const blurred = (f, last) => { const d = darkestRows(f, rows, last); assert.ok(d.every((v) => v > 170), `every row is blurred in ${f}: ${d}`) }
   try {
-    write({ shots: [shot({ name: 'plain' }), shot({ name: 'hidden', ...hide }), shot({ name: 'stuck', ...hide, steps: [{ click: '#nope' }] })] })
+    write({ shots: [shot({ name: 'plain' }), shot({ name: 'hidden', ...hide }), shot({ name: 'selected', ...hide, start: '/private?selected' }), shot({ name: 'stuck', ...hide, steps: [{ click: '#nope' }] })] })
     const r = await runCapture([file])
     assert.equal(r.code, 1, r.stderr)
     const plain = darkestRows(join(dir, 'plain.gif'), rows)
     assert.ok(plain.every((v) => v < 60), `every row is readable without masks: ${plain}`)
     blurred(join(dir, 'hidden.gif'))
+    blurred(join(dir, 'selected.gif'))
     blurred(join(dir, 'stuck.failed.png'), [])
     assert.match(r.stderr, /hidden: nothing on the page matched the mask "\.not-here"/)
 
@@ -107,12 +108,66 @@ test('masks and redaction reach every kind of element, under a strict style poli
     write({ mask: ['text=Dana'], shots: [shot({ name: 'b' })] })
     const bad = await runCapture([file])
     assert.equal(bad.code, 2)
-    assert.match(bad.stderr, /"mask" takes plain CSS selectors; a browser rejects "text=Dana"/)
-    write({ mask: ['tspan'], shots: [shot({ name: 'c' })] })
-    const lost = await runCapture([file])
-    assert.equal(lost.code, 1)
-    assert.match(lost.stderr, /c: masking: Masking has no effect on "tspan"/)
-    assert.ok(!existsSync(join(dir, 'c.gif')) && !existsSync(join(dir, 'c.failed.png')))
+    assert.match(bad.stderr, /"mask" takes plain CSS selectors for elements, so not "text=Dana"/)
+  } finally {
+    server.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a masked element keeps its own transitions, and a mask that stops holding fails only its shot', { skip, timeout: 240000 }, async () => {
+  const server = await start()
+  const dir = mkdtempSync(join(tmpdir(), 'fd-capture-moving-'))
+  const file = join(dir, 'shots.json')
+  const shot = (name, mask, steps) => ({ name, start: '/moving', mask, lead: 100, hold: 100, steps })
+  try {
+    writeFileSync(file, JSON.stringify({ url: `http://127.0.0.1:${server.address().port}`, scale: 1, timeout: 2000, shots: [
+      shot('loose', ['.loose'], [{ click: '#loose', wait: 1500 }]),
+      shot('broken', ['.toast'], [{ click: '#break', wait: 1500 }]),
+      shot('toast', ['.toast', '.toast *'], [{ click: '#close' }, { gone: '.toast' }]),
+    ] }))
+    const r = await runCapture([file])
+    assert.equal(r.code, 1, r.stderr)
+    assert.match(r.stderr, /loose: masking: Masking can't blur what the mask "\.loose" matches/)
+    assert.match(r.stderr, /broken: masking: Masking stopped working: Error: broken/)
+    assert.match(readFileSync(join(dir, 'capture-report.md'), 'utf8'), /1 of 3 recordings made, 2 failed/)
+    assert.ok(existsSync(join(dir, 'toast.gif')) && !existsSync(join(dir, 'loose.gif')) && !existsSync(join(dir, 'broken.gif')) && !existsSync(join(dir, 'broken.failed.png')))
+  } finally {
+    server.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('environment variables reach only the origins that are named, whatever the page does', { skip, timeout: 240000 }, async () => {
+  const server = await start()
+  const dir = mkdtempSync(join(tmpdir(), 'fd-capture-env-'))
+  const file = join(dir, 'shots.json')
+  const other = `http://0.0.0.0:${server.address().port}`
+  const env = 'FD_TEST_SECRET'
+  const go = async (list, ...flags) => {
+    writeFileSync(file, JSON.stringify({ url: `http://127.0.0.1:${server.address().port}`, scale: 1, timeout: 2000, ...list }))
+    server.got.length = 0
+    const r = await runCapture([file, ...flags], { [env]: 'canary' })
+    return { ...r, got: server.got.at(-1) }
+  }
+  const shot = (name, start, step) => ({ name, start, lead: 50, hold: 300, steps: [step] })
+  try {
+    const refused = await go({ shots: [
+      shot('direct', `${other}/take`, { type: '#p', env }),
+      shot('frame-type', '/secrets', { type: '#frame', env }),
+      shot('frame-fill', '/secrets', { fill: '#frame >> internal:control=enter-frame >> #p', env }),
+      shot('leaves', '/secrets', { type: '#leave', env, delay: 150 }),
+      shot('local', '/secrets', { type: '#local', env, delay: 5 }),
+    ] })
+    assert.equal(refused.code, 1, refused.stderr)
+    assert.equal(refused.got, undefined, 'the other origin was sent nothing')
+    for (const n of ['direct', 'frame-type', 'frame-fill', 'leaves']) assert.match(refused.stderr, new RegExp(`${n}: step 1: .*Not typing ${env} into ${other}: pass --allow-origin`))
+    assert.ok(existsSync(join(dir, 'local.gif')))
+    // The list's own url is not a permission; the same address on the command line is.
+    const list = { url: other, shots: [shot('a', '/take', { type: '#p', env, delay: 5 })] }
+    assert.equal((await go(list)).got, undefined)
+    assert.equal((await go(list, '--url', other)).got, 'canary')
+    assert.equal((await go(list, '--allow-origin', `https://example.com, ${other}/`)).got, 'canary')
   } finally {
     server.close()
     rmSync(dir, { recursive: true, force: true })
@@ -136,20 +191,24 @@ test('--check validates a shot list without a browser', () => {
 
 test('--check says what a list opens and types, and refuses one that writes outside its repo', () => {
   const dir = mkdtempSync(join(tmpdir(), 'fd-capture-reach-'))
-  const check = (shot, extra = {}) => {
+  const check = (shot, extra = {}, flags = []) => {
     writeFileSync(join(dir, 'repo', 'docs', 'shots.json'), JSON.stringify({ url: 'http://localhost:5173', shots: [{ name: 'a', ...shot }], ...extra }))
-    try { return { code: 0, out: execFileSync(process.execPath, [capture, join(dir, 'repo', 'docs', 'shots.json'), '--check'], { encoding: 'utf8', stdio: 'pipe' }) } } catch (e) { return { code: e.status, out: e.stderr } }
+    try { return { code: 0, out: execFileSync(process.execPath, [capture, join(dir, 'repo', 'docs', 'shots.json'), '--check', ...flags], { encoding: 'utf8', stdio: 'pipe' }) } } catch (e) { return { code: e.status, out: e.stderr } }
   }
   try {
     for (const d of ['repo/.git', 'repo/docs', 'repo/img', 'other']) mkdirSync(join(dir, d), { recursive: true })
     symlinkSync(join(dir, 'other'), join(dir, 'repo', 'away'))
     symlinkSync(join(dir, 'other', 'new.gif'), join(dir, 'repo', 'docs', 'link.gif'))
-    assert.match(check({ steps: [{ goto: 'https://example.com/x' }, { type: '#a', env: 'DEMO_PASSWORD' }] }).out, /Opens http:\/\/localhost:5173, https:\/\/example\.com\nTypes the environment variable DEMO_PASSWORD/)
+    assert.match(check({ steps: [{ goto: 'https://example.com/x' }, { type: '#a', env: 'DEMO_PASSWORD' }] }).out, /Opens http:\/\/localhost:5173, https:\/\/example\.com\nTypes the environment variable DEMO_PASSWORD, only into localhost\n  not into https:\/\/example\.com: pass --allow-origin/)
+    assert.match(check({ steps: [{ type: '#a', env: 'P' }] }, {}, ['--allow-origin', 'https://a.test/x']).out, /only into localhost, https:\/\/a\.test\n$/)
+    for (const flags of [['--allow-origin', 'a.test'], ['--allow-origin']]) assert.match(check({}, {}, flags).out, /takes full addresses, such as/)
+    assert.equal(check({}, { url: 'localhost:1' }, ['--url', 'http://localhost:1']).code, 0, '--url replaces a bad url')
+    assert.equal(check({ out: 'missing/a.gif' }, {}, ['--only', 'other']).code, 0)
     assert.equal(check({ out: '../img/a.gif' }).code, 0)
     for (const out of ['../../other/a.gif', join(dir, 'other', 'a.gif'), '../away/a.gif', 'link.gif', 'missing/a.gif']) {
       const r = check({ out })
       assert.equal(r.code, 2, out)
-      assert.match(r.out, /would write outside its repo/)
+      assert.match(r.out, /can't write .*: (it's outside|its folder doesn't exist)/)
     }
     symlinkSync(join(dir, 'other', 'x'), join(dir, 'repo', 'docs', 'capture-report.md'))
     assert.equal(check({}).code, 2)

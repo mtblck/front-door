@@ -3,8 +3,9 @@
 // Usage: node check-media.mjs [repo dir] [--json]
 // Reads README.md and the local image files it points to. Reports; never edits. Exit 1 on any error.
 
-import { readFileSync, existsSync, statSync, readdirSync, realpathSync } from 'node:fs'
-import { resolve, join, dirname, extname, basename, relative, sep } from 'node:path'
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs'
+import { resolve, join, dirname, extname, basename, relative } from 'node:path'
+import { repoOf, isInside } from './paths.mjs'
 
 const args = process.argv.slice(2)
 const json = args.includes('--json')
@@ -112,13 +113,14 @@ function webp(buf) {
 const local = (src) => !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(src) && !src.startsWith('#')
 // A stray % (100%.png) isn't an escape; take the path as written.
 const safeDecode = (s) => { try { return decodeURIComponent(s) } catch { return s } }
-const realRoot = realpathSync(root)
+const repo = repoOf(root)
 const MAX_READ = 100 * MB
 // What an image file holds, or null when it isn't one this can read: not a regular file, huge, or cut short.
 function read(path, stat) {
   if (!stat.isFile() || stat.size > MAX_READ) return null
   try { return probe(readFileSync(path)) ?? {} } catch { return null }
 }
+const listText = (p) => (existsSync(p) && isInside(repo, p) && statSync(p).isFile() && statSync(p).size < MB ? readFileSync(p, 'utf8') : '')
 const seen = new Map()
 let animated = 0, weight = 0
 for (const r of refs) {
@@ -127,7 +129,7 @@ for (const r of refs) {
   const path = rel.startsWith('/') ? join(root, rel) : resolve(dirname(readmePath), rel)
   if (!existsSync(path)) continue
   // The README is untrusted: a path or a link that leaves the repo is never opened.
-  if (!realpathSync(path).startsWith(realRoot.endsWith(sep) ? realRoot : realRoot + sep)) continue
+  if (!isInside(repo, path)) { add('info', 'outside', `${r.src} leads outside the repo; not checked`, r.line); continue }
   if (seen.has(path)) { r.local = { name: relative(root, path), moving: seen.get(path).frames > 1 || Boolean(seen.get(path).animated), kind: seen.get(path).kind }; continue }
   const stat = statSync(path), size = stat.size
   const content = read(path, stat), info = content ?? {}
@@ -151,7 +153,7 @@ for (const r of refs) {
     const sources = existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(stem + '.') && /\.(html|json)$/.test(f)) : []
     // A variant's GIF (report-dark.gif) comes from the shot named "report".
     const names = stem.split('-').map((_, i, parts) => parts.slice(0, parts.length - i).join('-'))
-    const listed = existsSync(dir) && readdirSync(dir).some((f) => /shots\.json$/.test(f) && names.some((n) => readFileSync(join(dir, f), 'utf8').includes(`"${n}"`)))
+    const listed = existsSync(dir) && readdirSync(dir).some((f) => /shots\.json$/.test(f) && names.some((n) => listText(join(dir, f)).includes(`"${n}"`)))
     if (!sources.length && !listed) add('info', 'source', `${name} has no scene or shot list next to it (${stem}.html, or a shots.json naming "${stem}"); it can't be re-rendered when the feature changes`, r.line)
   }
 }

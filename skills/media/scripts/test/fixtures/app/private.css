@@ -4,3 +4,8 @@ body { margin: 0; background: #fff; color: #000; font: 20px/40px system-ui, sans
 input, select { height: 32px; width: 380px; font: inherit; line-height: 1; color: #000; background: #fff; border: 0 }
 ::placeholder { color: #000; opacity: 1 }
 svg { display: block }
+.card { font-size: 12px }
+.big { font: 700 36px/40px system-ui, sans-serif }
+iframe { display: block; width: 380px; height: 40px; border: 0 }
+::highlight(found) { color: #000; background: #ff0 }
+::selection { color: #000; background: #fff }

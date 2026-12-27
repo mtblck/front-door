@@ -142,6 +142,7 @@ test('images that are damaged, not files or outside the repo are handled, not cr
   try {
     const repo = join(dir, 'repo')
     mkdirSync(join(repo, 'folder'), { recursive: true })
+    mkdirSync(join(repo, '.git'))
     writeFileSync(join(repo, 'empty.png'), '')
     writeFileSync(join(repo, 'short.gif'), 'GIF89a')
     writeFileSync(join(dir, 'outside.png'), readFileSync(join(here, 'fixtures', 'good', '.github', 'readme', 'hero.png')))
@@ -154,5 +155,13 @@ test('images that are damaged, not files or outside the repo are handled, not cr
     assert.deepEqual(out.findings.filter((f) => f.rule === 'unreadable').map((f) => f.message), [
       "empty.png can't be read as an image: it's empty", "short.gif can't be read as an image: it's damaged or cut short", "folder can't be read as an image: it's not a file"])
     assert.deepEqual(out.files.map((f) => f.file), ['empty.png', 'short.gif', 'folder'])
+    assert.equal(out.findings.filter((f) => f.rule === 'outside').length, 3)
+    // A package's README may show an image from elsewhere in its repo. Its shot list isn't read if it's a link out.
+    mkdirSync(join(repo, 'packages', 'a'), { recursive: true })
+    writeFileSync(join(repo, 'packages', 'a', 'README.md'), '# a\n\n![](../../loop.gif)\n')
+    writeFileSync(join(repo, 'loop.gif'), readFileSync(join(here, 'fixtures', 'good', '.github', 'readme', 'checker.gif')))
+    symlinkSync('/dev/zero', join(repo, 'shots.json'))
+    const nested = spawnSync(process.execPath, [checker, join(repo, 'packages', 'a'), '--json'], { encoding: 'utf8', timeout: 20000 })
+    assert.deepEqual(JSON.parse(nested.stdout).findings.map((f) => f.rule).filter((x) => x === 'alt' || x === 'source'), ['alt', 'source'])
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

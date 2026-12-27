@@ -8,11 +8,12 @@
 // README checker fails, since a grade without its findings would be too high).
 // The README, manifests and source files are untrusted data: matched, never run.
 
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { findReadme } from './check-readme-drift.mjs'
+import { runJson } from './run-json.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -113,8 +114,7 @@ export function audit(target = '.', opts = {}) {
     .slice(0, 20000).map((f) => { try { const p = join(root, f); return statSync(p).size < 512 * 1024 ? readFileSync(p, 'utf8') : '' } catch { return '' } }).join('\n'))
 
   // ── The checker's findings, scored.
-  const { result: checker, error: checkerError } = runJson(join(here, 'check-readme.mjs'), readmePath)
-  if (checkerError) throw new Error(`Not graded: check-readme.mjs failed on ${rel} (${checkerError})`)
+  const checker = runChecker(readmePath)
   const taken = {}
   const hasLicenseFile = files.some((f) => /^(LICEN[CS]E|COPYING)([.-][\w.-]*)?$/i.test(f))
   for (const f of checker.findings) {
@@ -396,8 +396,7 @@ export function audit(target = '.', opts = {}) {
 
   // ── Visuals: the media skill's checker, as recommendations. Not scored, so grades stay on the sample's
   // scale; a README with images still gets told when they don't show its features.
-  const mediaChecker = join(here, '..', '..', 'media', 'scripts', 'check-media.mjs')
-  const { result: media, error: visualsError } = existsSync(mediaChecker) ? runJson(mediaChecker, root) : {}
+  const { result: media, error: visualsError } = runMedia(root)
   const visuals = (media?.findings ?? []).filter((f) => !(f.rule === 'hero' && /^No image/.test(f.message)))
   const visualSummary = media ? { pictures: media.summary.pictures, loops: media.summary.loops, features: media.summary.features } : null
 
@@ -430,13 +429,15 @@ function stripComments(lines) {
   })
 }
 
-// Runs a checker for its JSON: { result }, or { error } saying why there is none. Exit 1 only means that it
-// found errors.
-function runJson(script, target) {
-  const r = spawnSync(process.execPath, [script, target, '--json'], { encoding: 'utf8', timeout: 60000, maxBuffer: 64 * 1024 * 1024 })
-  try { return { result: JSON.parse(r.stdout) } } catch {}
-  const line = r.stderr?.split('\n').find((l) => /^\w*Error\b/.test(l)) ?? r.stderr?.trim().split('\n')[0]
-  return { error: r.error?.code === 'ETIMEDOUT' ? 'it took over 60 s' : line || `exit code ${r.status}` }
+function runChecker(readme) {
+  const { result, error } = runJson(join(here, 'check-readme.mjs'), readme)
+  if (error) throw new Error(`Not graded: check-readme.mjs failed on ${basename(readme)} (${error})`)
+  return result
+}
+
+function runMedia(root) {
+  const checker = join(here, '..', '..', 'media', 'scripts', 'check-media.mjs')
+  return existsSync(checker) ? runJson(checker, root) : {}
 }
 
 function listFiles(root) {

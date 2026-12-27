@@ -24,7 +24,8 @@ Files next to this one:
 - `scripts/render.mjs`: `node <skill>/scripts/render.mjs <scene.html> [--out x.gif] [--seconds N] [--fps 25] [--scale 2] [--mp4] [--poster S]`
 - `scripts/capture.mjs`: `node <skill>/scripts/capture.mjs <shots.json> [--url URL] [--allow-origin URL,URL] [--only name] [--variant name] [--mp4] [--check]`
 - `scripts/shots.mjs`: the shot-list format `capture.mjs` checks against. Zero dependencies.
-- `scripts/mask.mjs`: the page script that blurs masked and redacted data while it records.
+- `scripts/mask.mjs`, `steps.mjs`, `secrets.mjs`, `paths.mjs`: the recorder's parts (blurring, playing steps, typing
+  passwords, where files may go).
 - `scripts/check-media.mjs`: `node <skill>/scripts/check-media.mjs <repo dir> [--json]`. Zero dependencies.
 
 `render.mjs` and `capture.mjs` need Playwright's Chromium and FFmpeg. Claude's cloud sandbox has both; on a

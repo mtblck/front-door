@@ -15,6 +15,12 @@ export function parseArgs(argv, valued) {
   return out
 }
 
+// A promise that fails if it has no answer in time. A browser call can wait forever on a page that went away.
+export function within(promise, ms) {
+  let timer
+  return Promise.race([promise, new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no answer in ${ms / 1000} s`)), ms) })]).finally(() => clearTimeout(timer))
+}
+
 export function needFfmpeg() {
   try {
     execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' })

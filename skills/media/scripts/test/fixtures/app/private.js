@@ -2,3 +2,9 @@ const shadow = (id, mode, html) => { document.getElementById(id).attachShadow({ 
 shadow('open', 'open', '<span>demo.user@example.com</span>')
 shadow('closed', 'closed', '<span>demo.user@example.com</span>')
 shadow('masked-in-shadow', 'open', '<span class="name">Dana Example</span>')
+// A search feature that marks its matches with a highlight of its own.
+const range = new Range()
+range.selectNodeContents(document.getElementById('found'))
+CSS.highlights.clear()
+CSS.highlights.set('found', new Highlight(range))
+if (location.search === '?selected') getSelection().selectAllChildren(document.body)

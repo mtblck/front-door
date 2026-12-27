@@ -2,9 +2,6 @@
 // recorded in, what redaction looks for, and the failure report. Zero dependencies and no browser, so the
 // tests can run it anywhere; capture.mjs does the recording.
 
-import { existsSync, lstatSync, realpathSync } from 'node:fs'
-import { dirname, join, sep } from 'node:path'
-
 // One action per step. A step with no action and only `wait` is a pause.
 export const ACTIONS = ['goto', 'click', 'hover', 'type', 'press', 'scroll', 'scrollTo', 'drag', 'fill', 'select',
   'waitFor', 'gone', 'waitForText', 'waitForUrl', 'idle']
@@ -70,23 +67,6 @@ const allSteps = (list) => [list.login, ...list.shots.flatMap((s) => [s.setup, s
 export function reach(list, base) {
   const origins = [base, ...allSteps(list).filter((s) => s.goto).map((s) => s.goto)].map((u) => webUrl(u, base)?.origin).filter(Boolean)
   return { origins: [...new Set(origins)], env: [...new Set(allSteps(list).map((s) => s.env).filter(Boolean))] }
-}
-
-// Whether writing to a path would land outside the repo that holds `folder` (or outside `folder`, with no
-// repo), after following links, or in a folder that doesn't exist.
-export function escapes(path, folder) {
-  let root = realpathSync(folder)
-  for (let d = root; ; d = dirname(d)) {
-    if (existsSync(join(d, '.git'))) { root = d; break }
-    if (dirname(d) === d) break
-  }
-  const inside = (p) => p.startsWith(root.endsWith(sep) ? root : root + sep)
-  try {
-    const dir = realpathSync(dirname(path))
-    if (dir !== root && !inside(dir)) return true
-    // A link at the path itself: writing goes to its target, whether or not that exists yet.
-    return Boolean(lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) && !(existsSync(path) && inside(realpathSync(path)))
-  } catch { return true }
 }
 
 const kind = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v)
@@ -179,7 +159,7 @@ export function validateList(list) {
   checkViewport(list.viewport, 'list.viewport', errors)
   if ('theme' in list && !['light', 'dark'].includes(list.theme)) errors.push('list: "theme" is light or dark')
   checkNumbers(list, ['scale', 'fps', 'timeout', 'width'], 'list', errors, 0)
-  if ('url' in list && (typeof list.url !== 'string' || !webUrl(list.url))) errors.push('list: "url" is an http or https address')
+  if ('url' in list && (typeof list.url !== 'string' || !webUrl(list.url))) errors.push('list: "url" is an http or https address. For files on disk, serve them first, such as with `npx serve`')
   for (const k of ['storageState', 'cookies']) if (k in list && (typeof list[k] !== 'string' || !list[k])) errors.push(`list: "${k}" is a path to a JSON file`)
   if ('showKeys' in list && typeof list.showKeys !== 'boolean') errors.push('list: "showKeys" is true or false')
   checkSteps(list.login, 'list.login', errors)

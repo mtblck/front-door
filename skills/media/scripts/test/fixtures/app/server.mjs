@@ -1,6 +1,6 @@
 // A small signed-in app for testing capture.mjs: / needs the `session` cookie (else it redirects to /login),
 // POST /api/login with demo.user@example.com / the password in `password` sets it, and /api/report answers
-// after `delay` ms. /private needs no session. Run it alone with: node server.mjs [port]
+// after `delay` ms. The other pages need no session; `server.got` lists what /take was sent. Run it alone with: node server.mjs [port]
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -27,6 +27,8 @@ export function start({ port = 0, password = 'correct-horse', delay = 1200 } = {
     if (url.pathname === '/private') return res.writeHead(200, { 'content-type': 'text/html', 'content-security-policy': "default-src 'self'; style-src 'self'" }).end(page('private.html'))
     if (url.pathname === '/private.css') return res.writeHead(200, { 'content-type': 'text/css' }).end(page('private.css'))
     if (url.pathname === '/private.js') return res.writeHead(200, { 'content-type': 'text/javascript' }).end(page('private.js'))
+    if (url.pathname === '/got') { server.got.push(url.search.slice(1)); return res.writeHead(204).end() }
+    if (['/moving', '/secrets', '/take'].includes(url.pathname)) return res.writeHead(200, { 'content-type': 'text/html' }).end(page(`${url.pathname.slice(1)}.html`))
     if (url.pathname === '/login') return res.writeHead(200, { 'content-type': 'text/html' }).end(page('login.html'))
     if (!signedIn) return res.writeHead(302, { location: '/login' }).end()
     if (url.pathname === '/api/report') {
@@ -35,6 +37,7 @@ export function start({ port = 0, password = 'correct-horse', delay = 1200 } = {
     if (url.pathname === '/') return res.writeHead(200, { 'content-type': 'text/html' }).end(page('index.html'))
     res.writeHead(404).end()
   })
+  server.got = []
   return new Promise((r) => server.listen(port, '127.0.0.1', () => r(server)))
 }
 

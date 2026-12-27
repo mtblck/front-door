@@ -277,10 +277,7 @@ const missing = community.filter((f) => ![f, `.github/${f}`, `docs/${f}`, f.toLo
 if (missing.length) add('info', 'community', `Not found next to the README: ${missing.join(', ')} (CHANGELOG may live in Releases)`)
 
 // A stray % (docs/100%.md) isn't an escape; take the link as written.
-function safeDecode(s) {
-  try { return decodeURIComponent(s) } catch { return s }
-}
-
+function safeDecode(s) { try { return decodeURIComponent(s) } catch { return s } }
 function localPath(p) {
   const clean = safeDecode(p.split('?')[0])
   return clean.startsWith('/') ? join(root, clean) : resolve(root, clean)
