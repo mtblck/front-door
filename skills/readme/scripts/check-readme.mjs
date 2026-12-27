@@ -159,7 +159,7 @@ prose.forEach((l, i) => {
     if (/^http:\/\//.test(t) && !/localhost|127\.0\.0\.1/.test(t)) add('info', 'http', `Plain http link: ${t}`, i + 1)
     if (/^(https?:|mailto:|data:)/.test(t) || t.includes('{{')) continue
     if (t.startsWith('#')) {
-      if (!slugs.has(decodeURIComponent(t.slice(1)).toLowerCase())) add('warn', 'anchor', `No heading for in-page link ${t}`, i + 1)
+      if (!slugs.has(safeDecode(t.slice(1)).toLowerCase())) add('warn', 'anchor', `No heading for in-page link ${t}`, i + 1)
       continue
     }
     if (imgs.some((im) => im.src === t)) continue // already checked as an image
@@ -276,8 +276,13 @@ const community = ['LICENSE', 'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT
 const missing = community.filter((f) => ![f, `.github/${f}`, `docs/${f}`, f.toLowerCase(), `docs/${f.toLowerCase()}`, `${f.replace('.md', '')}`].some((p) => existsSync(join(root, p))))
 if (missing.length) add('info', 'community', `Not found next to the README: ${missing.join(', ')} (CHANGELOG may live in Releases)`)
 
+// A stray % (docs/100%.md) isn't an escape; take the link as written.
+function safeDecode(s) {
+  try { return decodeURIComponent(s) } catch { return s }
+}
+
 function localPath(p) {
-  const clean = decodeURIComponent(p.split('?')[0])
+  const clean = safeDecode(p.split('?')[0])
   return clean.startsWith('/') ? join(root, clean) : resolve(root, clean)
 }
 

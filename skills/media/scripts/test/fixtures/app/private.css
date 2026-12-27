@@ -1,0 +1,6 @@
+* { box-sizing: border-box; transition: all .3s }
+body { margin: 0; background: #fff; color: #000; font: 20px/40px system-ui, sans-serif }
+.row { height: 40px; padding-left: 10px; overflow: hidden }
+input, select { height: 32px; width: 380px; font: inherit; line-height: 1; color: #000; background: #fff; border: 0 }
+::placeholder { color: #000; opacity: 1 }
+svg { display: block }

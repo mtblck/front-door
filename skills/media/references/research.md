@@ -117,3 +117,8 @@ idle motion from a feature shown is left to the review.
 - A CSS custom highlight (`::highlight()` with transparent text and a blurred `text-shadow`) over each match,
   and `filter: blur()` on masked elements, were blurred in every frame checked, in light and dark. The test
   app's API key in near-black text had no pixel darker than 194 of 255 once redacted, against 27 without (the test asserts over 100 and under 80).
+- Measured again on 2026-12-27 on a page whose Content-Security-Policy allows only its own stylesheets: an
+  injected `<style>` is blocked there, and a constructed stylesheet isn't, so `mask.mjs` uses one. At 20 px type a
+  6 px blur or a 9 px shadow left an address readable, so the radius now grows with the font size (0.7 to 1 em).
+  On that page plain text, text split across tags, inputs, placeholders, selects, SVG text and open and closed
+  shadow roots are all blurred (the test asserts no pixel darker than 170 of 255, against under 60 without).

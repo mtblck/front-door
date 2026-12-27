@@ -4,18 +4,20 @@
 // shortcuts read in the recording. Steps wait for what they act on; masks and redaction blur private data in
 // every frame; each shot can be recorded in several variants (light, dark, phone); a failed shot leaves a
 // screenshot and a line in capture-report.md.
-// Usage: node capture.mjs <shots.json> [--url URL] [--only name] [--variant name] [--mp4] [--check]
+// Usage: node capture.mjs <shots.json> [--url URL] [--allow-origin URL,URL] [--only name] [--variant name] [--mp4] [--check]
+// Environment variables are typed only into localhost and the origins named by --url and --allow-origin.
 // shots.json and its format are in references/guidelines.md ("Shot lists"). Writes each shot's GIF next to
 // shots.json unless the shot names `out`. Needs Playwright's Chromium and FFmpeg (not with --check).
 
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve, dirname, relative } from 'node:path'
+import { maskScript, badSelectors, assertMasked } from './mask.mjs'
 import { needFfmpeg, loadPlaywright, encodeGif, encodeMp4, parseArgs } from './lib.mjs'
-import { validateList, expandVariants, outName, redactSources, keyCombo, keyLabel, describeStep, reportMarkdown } from './shots.mjs'
+import { validateList, expandVariants, outName, redactSources, keyCombo, keyLabel, describeStep, reportMarkdown, webUrl, mayTypeSecrets, reach, escapes } from './shots.mjs'
 
-const USAGE = 'Usage: node capture.mjs <shots.json> [--url URL] [--only name] [--variant name] [--mp4] [--check]'
-const args = parseArgs(process.argv.slice(2), ['--url', '--only', '--variant'])
+const USAGE = 'Usage: node capture.mjs <shots.json> [--url URL] [--allow-origin URL,URL] [--only name] [--variant name] [--mp4] [--check]'
+const args = parseArgs(process.argv.slice(2), ['--url', '--allow-origin', '--only', '--variant'])
 const listFile = args._[0]
 if (!listFile || !existsSync(listFile)) {
   console.error(USAGE)
@@ -38,6 +40,12 @@ if (!base) {
   console.error('No URL: set "url" in shots.json or pass --url')
   process.exit(2)
 }
+if (!webUrl(base)) {
+  console.error(`"${base}" is not an http or https address. Serve the files first, such as with \`npx serve\`, and use that address`)
+  process.exit(2)
+}
+// What the person running this named, as opposed to what the shot list asks for.
+const named = [args.url, ...(typeof args['allow-origin'] === 'string' ? args['allow-origin'].split(',') : [])].map((u) => webUrl(u)?.origin).filter(Boolean)
 const here = dirname(resolve(listFile))
 const fromList = (p) => resolve(here, p)
 for (const k of ['storageState', 'cookies']) {
@@ -46,9 +54,24 @@ for (const k of ['storageState', 'cookies']) {
     process.exit(2)
   }
 }
+const reportFile = join(here, 'capture-report.md')
+const loginShot = join(here, 'login.failed.png')
+const failShotOf = (out) => out.replace(/\.gif$/i, '.failed.png')
+{
+  // Everything a run writes stays in the shot list's repo, links followed.
+  const outs = list.shots.flatMap((s) => expandVariants(list, s).map((v) => resolve(here, outName(s, v))))
+  const bad = [...outs.flatMap((o) => [o, o.replace(/\.gif$/i, '.mp4'), failShotOf(o)]), reportFile, loginShot].find((p) => escapes(p, here))
+  if (bad) {
+    console.error(`${listFile} would write outside its repo, or to a folder that doesn't exist: ${bad}`)
+    process.exit(2)
+  }
+}
 if (args.check) {
   const n = list.shots.reduce((sum, s) => sum + expandVariants(list, s).length, 0)
   console.log(`${listFile}: ${list.shots.length} shot${list.shots.length > 1 ? 's' : ''}, ${n} recording${n > 1 ? 's' : ''}, no problems`)
+  const { origins, env } = reach(list, base)
+  console.log(`Opens ${origins.join(', ')}`)
+  if (env.length) console.log(`Types the environment variable${env.length > 1 ? 's' : ''} ${env.join(', ')}`)
   process.exit(0)
 }
 const fps = list.fps ?? 25
@@ -87,58 +110,6 @@ const KEYS = `window.__fdKeys = (label) => {
   b.animate([{ opacity: 0, transform: 'translateX(-50%) translateY(6px)' }, { opacity: 1, transform: 'translateX(-50%)' }], { duration: 120, fill: 'forwards' })
   setTimeout(() => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).onfinish = () => b.remove(), 900)
 }`
-
-// Blurs every element matching a mask selector (a CSS filter on it) and every stretch of text matching a
-// redaction pattern (a CSS highlight that makes the glyphs transparent and leaves only a blurred shadow), and
-// input values that match. No text node is rewritten (that breaks React and friends), and the matches are found
-// again before every frame is taken, so nothing private reaches a frame, even as the page changes.
-const MASK = (selectors, sources) => `(() => {
-  const selectors = ${JSON.stringify(selectors)}
-  const res = ${JSON.stringify(sources)}.map((s) => new RegExp(s, 'g'))
-  const css = (selectors.length ? selectors.join(',') + '{filter:blur(10px)!important}' : '') +
-    '[data-fd-redact]{filter:blur(6px)!important}' +
-    '::highlight(fd-redact){color:transparent;text-shadow:0 0 9px rgba(128,128,128,.95);background-color:rgba(128,128,128,.18)}'
-  let style
-  const hl = typeof Highlight === 'function' && CSS.highlights ? new Highlight() : null
-  if (hl) CSS.highlights.set('fd-redact', hl)
-  window.__fdMask = () => {
-    if (!document.documentElement) return 0
-    if (!style || !style.isConnected) {
-      style = document.createElement('style')
-      style.id = '__fd_mask'
-      style.textContent = css
-      ;(document.head || document.documentElement).appendChild(style)
-    }
-    if (!res.length || !document.body) return 0
-    let n = 0
-    hl?.clear()
-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (t) => {
-      const p = t.parentElement
-      return !p || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(p.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
-    } })
-    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
-      for (const re of res) {
-        re.lastIndex = 0
-        for (let m = re.exec(t.data); m; m = re.exec(t.data)) {
-          if (!m[0]) { re.lastIndex++; continue }
-          const range = new StaticRange({ startContainer: t, startOffset: m.index, endContainer: t, endOffset: m.index + m[0].length })
-          if (hl) hl.add(range)
-          else t.parentElement.setAttribute('data-fd-redact', '')
-          n++
-        }
-      }
-    }
-    for (const el of document.querySelectorAll('input, textarea')) {
-      if (el.type === 'password' || el.type === 'hidden') continue
-      const hit = res.some((re) => { re.lastIndex = 0; return re.test(el.value) })
-      if (hit !== el.hasAttribute('data-fd-redact')) hit ? el.setAttribute('data-fd-redact', '') : el.removeAttribute('data-fd-redact')
-      if (hit) n++
-    }
-    return n
-  }
-  const loop = () => { try { window.__fdMask() } catch {} requestAnimationFrame(loop) }
-  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', loop); else loop()
-})()`
 
 // Counts requests in flight, so a step can wait until the network has been quiet for half a second. Playwright's
 // own networkidle only covers a page load, not the requests a click starts afterwards.
@@ -185,8 +156,10 @@ async function center(page, selector, ms, viewport) {
   return [x, y]
 }
 
-function secret(s) {
+// Read only once the page it's typed into is known, so a shot list can't send a variable to a site nobody named.
+function secret(s, page) {
   if (!s.env) return null
+  if (!mayTypeSecrets(page.url(), named)) throw new Error(`Not typing ${s.env} into ${webUrl(page.url())?.origin ?? page.url()}: pass --allow-origin with that address if you trust it`)
   const v = process.env[s.env]
   if (v === undefined) throw new Error(`Environment variable ${s.env} is not set`)
   return v
@@ -205,7 +178,7 @@ async function step(page, s, ctx) {
     const [x, y] = await center(page, s.type, ms, viewport)
     await page.mouse.move(x, y, { steps: 18 })
     await page.mouse.click(x, y)
-    await page.keyboard.type(secret(s) ?? s.text ?? '', { delay: s.delay ?? 55 })
+    await page.keyboard.type(secret(s, page) ?? s.text ?? '', { delay: s.delay ?? 55 })
   } else if (s.drag) {
     // Press on the element, move by dx/dy in visible steps, release: sliders, split handles, canvases.
     const [x, y] = await center(page, s.drag, ms, viewport)
@@ -220,7 +193,7 @@ async function step(page, s, ctx) {
     const el = page.locator(s.fill).first()
     await el.waitFor({ state: 'attached', timeout: ms })
     await el.scrollIntoViewIfNeeded({ timeout: ms })
-    await el.fill(String(secret(s) ?? s.value ?? ''), { timeout: ms })
+    await el.fill(String(secret(s, page) ?? s.value ?? ''), { timeout: ms })
   } else if (s.select) {
     const el = page.locator(s.select).first()
     await el.waitFor({ state: 'visible', timeout: ms })
@@ -280,9 +253,16 @@ function loadCookies(file) {
 const browser = await chromium.launch()
 const work = mkdtempSync(join(tmpdir(), 'front-door-capture-'))
 const results = []
-const reportFile = join(here, 'capture-report.md')
 const rel = (p) => relative(process.cwd(), p) || p
+// Login shows whatever any shot would hide, so its window gets every mask in the list.
+const all = (k) => [...new Set([...(list[k] ?? []), ...list.shots.flatMap((s) => s[k] ?? [])])]
 try {
+  if (all('mask').length) {
+    const page = await browser.newPage()
+    const bad = await badSelectors(page, all('mask'))
+    await page.close()
+    if (bad.length) throw new Error(`"mask" takes plain CSS selectors; a browser rejects ${bad.map((s) => `"${s}"`).join(', ')}`)
+  }
   // Signing in: a saved storage state, a cookie file, then the login steps, run once and shared by every shot.
   let storageState = list.storageState ? fromList(list.storageState) : undefined
   const cookies = list.cookies ? loadCookies(fromList(list.cookies)) : []
@@ -290,6 +270,9 @@ try {
     const viewport = list.viewport ?? { width: 1280, height: 800 }
     const context = await browser.newContext({ viewport, storageState })
     if (cookies.length) await context.addCookies(cookies)
+    const sources = redactSources({ redact: all('redact') }, {})
+    const masking = all('mask').length > 0 || sources.length > 0
+    if (masking) await context.addInitScript(maskScript(all('mask'), sources))
     const page = await context.newPage()
     const state = {}
     try {
@@ -297,11 +280,10 @@ try {
       await run(page, steps, 'login step', state, { viewport, idle: trackNetwork(page) })
       storageState = await context.storageState()
     } catch (e) {
-      const shot = join(here, 'login.failed.png')
-      await page.screenshot({ path: shot }).catch(() => {})
-      const r = { label: 'login', ok: false, where: state.where, reason: reasonOf(e), screenshot: relative(here, shot), url: page.url() }
+      const shotOk = await failureShot(page, loginShot, masking)
+      const r = { label: 'login', ok: false, where: state.where, reason: reasonOf(e), screenshot: shotOk ? relative(here, loginShot) : null, url: page.url() }
       results.push(r)
-      console.error(`login: ${r.where}: ${r.reason} (screenshot: ${rel(shot)})`)
+      console.error(`login: ${r.where}: ${r.reason}${shotOk ? ` (screenshot: ${rel(loginShot)})` : ''}`)
     } finally {
       await context.close()
     }
@@ -315,11 +297,15 @@ try {
       results.push(await record(shot, variant, storageState, cookies))
     }
   }
+} catch (e) {
+  console.error(e.message)
+  process.exitCode = 2
 } finally {
   await browser.close()
   rmSync(work, { recursive: true, force: true })
 }
 
+if (process.exitCode) process.exit()
 const failed = results.filter((r) => !r.ok)
 if (failed.length) {
   writeFileSync(reportFile, reportMarkdown(results, { listFile: relative(here, resolve(listFile)) }))
@@ -329,11 +315,22 @@ if (failed.length) {
 } else if (!args.only && !args.variant) rmSync(reportFile, { force: true })
 process.exit(failed.length ? 1 : 0)
 
+// The page as it gave up, masked like the recording. No picture at all if the masks don't hold.
+async function failureShot(page, path, masking) {
+  try {
+    if (masking) await assertMasked(page)
+    await page.screenshot({ path, timeout: 5000 })
+    return true
+  } catch {
+    rmSync(path, { force: true })
+    return false
+  }
+}
+
 async function record(shot, variant, storageState, cookies) {
   const label = variant.name ? `${shot.name} (${variant.name})` : shot.name
   const out = resolve(here, outName(shot, variant))
-  const stem = out.replace(/\.gif$/i, '')
-  const failShot = `${stem}.failed.png`
+  const failShot = failShotOf(out)
   const { viewport, scale } = variant
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: variant.theme, isMobile: variant.isMobile, reducedMotion: 'no-preference', storageState })
   if (cookies.length) await context.addCookies(cookies)
@@ -342,12 +339,13 @@ async function record(shot, variant, storageState, cookies) {
   const masks = [...(list.mask ?? []), ...(shot.mask ?? [])]
   const sources = redactSources(list, shot)
   const masking = masks.length > 0 || sources.length > 0
-  if (masking) await context.addInitScript(MASK(masks, sources))
+  if (masking) await context.addInitScript(maskScript(masks, sources))
   const page = await context.newPage()
   const pageErrors = []
   page.on('pageerror', (e) => pageErrors.push(e.message.split('\n')[0]))
   const ctx = { viewport, idle: trackNetwork(page) }
   const state = {}
+  const matched = new Set()
   let recording = false
   let recorder = null
   try {
@@ -357,6 +355,9 @@ async function record(shot, variant, storageState, cookies) {
     state.where = 'before recording'
     await page.evaluate(() => document.fonts?.ready).catch(() => {})
     await ctx.idle(3000).catch(() => {})
+    state.where = 'masking'
+    state.step = null
+    if (masking) await assertMasked(page)
     // Screenshots in a loop while the steps run: Chromium's screencast paints at 1x whatever the
     // deviceScaleFactor, but a screenshot's clip can scale it, at about 20 frames a second for an 800x500 page at 2x.
     const cdp = await context.newCDPSession(page)
@@ -367,8 +368,10 @@ async function record(shot, variant, storageState, cookies) {
         const t = Date.now() / 1000
         // The clip is in page coordinates, so follow the scroll position, or a scrolled page records its top.
         // Masks are redrawn in the same call, so the frame below never shows what moved out from under them.
-        const { result } = await cdp.send('Runtime.evaluate', { expression: `(window.__fdMask && window.__fdMask(), [scrollX, scrollY])`, returnByValue: true })
-        const [x, y] = result.value ?? [0, 0]
+        const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', { expression: `[scrollX, scrollY, ${masking ? '__fdMask()' : '[]'}]`, returnByValue: true })
+        if (exceptionDetails && masking) throw new Error(`Masking stopped working: ${exceptionDetails.exception?.description?.split('\n')[0] ?? exceptionDetails.text}`)
+        const [x, y, seen] = result.value ?? [0, 0, []]
+        for (const s of seen) matched.add(s)
         const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { x, y, width: viewport.width, height: viewport.height, scale } })
         frames.push({ t, data })
       }
@@ -380,6 +383,9 @@ async function record(shot, variant, storageState, cookies) {
     const end = Date.now() / 1000
     recording = false
     await recorder
+    state.where = 'masking'
+    state.step = null
+    if (masking) await assertMasked(page)
     // Where to crop: a selector's box (padded), measured at the end, when the shot shows the most.
     state.where = 'crop'
     let crop
@@ -414,6 +420,8 @@ async function record(shot, variant, storageState, cookies) {
     const size = `${(statSync(out).size / 1024).toFixed(0)} KB`
     rmSync(failShot, { force: true })
     console.log(`${rel(out)}  ${size}  ${seconds} s`)
+    const unused = masks.filter((s) => !matched.has(s))
+    if (unused.length) console.error(`${label}: nothing on the page matched the mask ${unused.map((s) => `"${s}"`).join(', ')}; check the frames`)
     return { label, ok: true, out: relative(here, out), size, seconds }
   } catch (e) {
     recording = false
@@ -426,8 +434,7 @@ async function record(shot, variant, storageState, cookies) {
       why = await diagnose(page, target)
       await page.locator(target).first().evaluate((el) => { el.style.outline = '3px solid #e5342b'; el.style.outlineOffset = '2px' }, null, { timeout: 500 }).catch(() => {})
     }
-    if (masking) await page.evaluate(() => window.__fdMask?.()).catch(() => {})
-    const shotOk = await page.screenshot({ path: failShot, timeout: 5000 }).then(() => true, () => false)
+    const shotOk = await failureShot(page, failShot, masking)
     let reason = reasonOf(e)
     if (why && !reason.includes(target)) reason += ` (${why})`
     else if (why && /Waited/.test(reason)) reason += ` (${why})`

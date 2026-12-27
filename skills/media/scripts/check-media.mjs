@@ -3,8 +3,8 @@
 // Usage: node check-media.mjs [repo dir] [--json]
 // Reads README.md and the local image files it points to. Reports; never edits. Exit 1 on any error.
 
-import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs'
-import { resolve, join, dirname, extname, basename, relative } from 'node:path'
+import { readFileSync, existsSync, statSync, readdirSync, realpathSync } from 'node:fs'
+import { resolve, join, dirname, extname, basename, relative, sep } from 'node:path'
 
 const args = process.argv.slice(2)
 const json = args.includes('--json')
@@ -110,16 +110,28 @@ function webp(buf) {
 }
 
 const local = (src) => !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(src) && !src.startsWith('#')
+// A stray % (100%.png) isn't an escape; take the path as written.
+const safeDecode = (s) => { try { return decodeURIComponent(s) } catch { return s } }
+const realRoot = realpathSync(root)
+const MAX_READ = 100 * MB
+// What an image file holds, or null when it isn't one this can read: not a regular file, huge, or cut short.
+function read(path, stat) {
+  if (!stat.isFile() || stat.size > MAX_READ) return null
+  try { return probe(readFileSync(path)) ?? {} } catch { return null }
+}
 const seen = new Map()
 let animated = 0, weight = 0
 for (const r of refs) {
   if (!local(r.src)) continue
-  const rel = decodeURIComponent(r.src.split(/[?#]/)[0])
+  const rel = safeDecode(r.src.split(/[?#]/)[0])
   const path = rel.startsWith('/') ? join(root, rel) : resolve(dirname(readmePath), rel)
   if (!existsSync(path)) continue
+  // The README is untrusted: a path or a link that leaves the repo is never opened.
+  if (!realpathSync(path).startsWith(realRoot.endsWith(sep) ? realRoot : realRoot + sep)) continue
   if (seen.has(path)) { r.local = { name: relative(root, path), moving: seen.get(path).frames > 1 || Boolean(seen.get(path).animated), kind: seen.get(path).kind }; continue }
-  const size = statSync(path).size
-  const info = probe(readFileSync(path)) ?? {}
+  const stat = statSync(path), size = stat.size
+  const content = read(path, stat), info = content ?? {}
+  if (!content && size <= 10 * MB) add('warn', 'unreadable', `${relative(root, path)} can't be read as an image: it's ${stat.isFile() ? (size ? 'damaged or cut short' : 'empty') : 'not a file'}`, r.line)
   seen.set(path, info)
   const name = relative(root, path)
   const moving = info.frames > 1 || Boolean(info.animated)

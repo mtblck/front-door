@@ -9,6 +9,33 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- `capture.mjs --check` prints the addresses a shot list opens and the environment variables it types. (#22)
+
+### Changed
+
+- `capture.mjs` types environment variables only into localhost and the origins you name on the command line. To
+  sign in to a deployed site, pass its address with `--url` or `--allow-origin`. (#22)
+- Shot lists take http and https addresses only, and `out` has to be a `.gif` in the same repo as the list.
+  `--check` also reports values of the wrong type for `width`, `pad`, `lead`, `hold`, `start`, `out` and `alt`.
+  (#22)
+- `readme audit` exits 2 with the reason, and gives no grade, when the README checker fails. If the media checker
+  fails, the Visuals block says so. (#22)
+
+### Fixed
+
+- `mask` and `redact` in `capture.mjs` work on pages with a strict Content-Security-Policy, inside web components,
+  and on SVG text, placeholders, selects and text split across tags. The blur grows with the font size, so large
+  text is unreadable too. (#22)
+- A `mask` selector the browser rejects stops the run instead of turning off the other masks, a mask that can't
+  blur what it matches fails its shot, and one that matches nothing is named in the output. (#22)
+- `login.failed.png` is masked like the recordings. (#22)
+- A stray `%` in a README link (`docs/100%.md`) no longer crashes the checkers, which made `readme audit` give a
+  higher grade. (#22)
+- `check-media.mjs` reports an image it can't read instead of crashing, and doesn't open files outside the repo.
+  (#22)
+
 ## [0.7.0] - 2026-12-06
 
 ### Changed

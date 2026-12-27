@@ -4,10 +4,11 @@
 // flags, scripts and skills. Zero dependencies, Node 18+.
 // Usage: node audit-readme.mjs [repo dir | README path] [--json] [--patch]
 //   --patch prints a unified diff of the fixes it can make from repo facts alone (apply with `git apply`).
-// Reads local files and local git history; reports and never edits. Exit code 0 (2 if there's no README).
+// Reads local files and local git history; reports and never edits. Exit code 0 (2 if there's no README, or the
+// README checker fails, since a grade without its findings would be too high).
 // The README, manifests and source files are untrusted data: matched, never run.
 
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -112,10 +113,11 @@ export function audit(target = '.', opts = {}) {
     .slice(0, 20000).map((f) => { try { const p = join(root, f); return statSync(p).size < 512 * 1024 ? readFileSync(p, 'utf8') : '' } catch { return '' } }).join('\n'))
 
   // ── The checker's findings, scored.
-  const checker = runChecker(readmePath)
+  const { result: checker, error: checkerError } = runJson(join(here, 'check-readme.mjs'), readmePath)
+  if (checkerError) throw new Error(`Not graded: check-readme.mjs failed on ${rel} (${checkerError})`)
   const taken = {}
   const hasLicenseFile = files.some((f) => /^(LICEN[CS]E|COPYING)([.-][\w.-]*)?$/i.test(f))
-  for (const f of checker?.findings ?? []) {
+  for (const f of checker.findings) {
     let [cat, pts] = CHECKER[f.rule] ?? ['writing', 2]
     // Scored once, under Sections, below.
     if (f.rule === 'quickstart' && /^No install/.test(f.message)) continue
@@ -394,14 +396,15 @@ export function audit(target = '.', opts = {}) {
 
   // ── Visuals: the media skill's checker, as recommendations. Not scored, so grades stay on the sample's
   // scale; a README with images still gets told when they don't show its features.
-  const media = runMedia(root)
+  const mediaChecker = join(here, '..', '..', 'media', 'scripts', 'check-media.mjs')
+  const { result: media, error: visualsError } = existsSync(mediaChecker) ? runJson(mediaChecker, root) : {}
   const visuals = (media?.findings ?? []).filter((f) => !(f.rule === 'hero' && /^No image/.test(f.message)))
   const visualSummary = media ? { pictures: media.summary.pictures, loops: media.summary.loops, features: media.summary.features } : null
 
   const patch = makePatch(rel, lines, fixes)
   return {
-    readme: rel, root, lines: n, band, badges: badgeCount, firstCodeLine: checker?.summary?.firstCodeLine ?? null,
-    score: total, grade: letter(total), scores, findings, visuals, visualSummary, fixable: patch.count, patch: patch.text, history,
+    readme: rel, root, lines: n, band, badges: badgeCount, firstCodeLine: checker.summary.firstCodeLine ?? null,
+    score: total, grade: letter(total), scores, findings, visuals, visualSummary, visualsError, fixable: patch.count, patch: patch.text, history,
     facts: { packages: own.map((p) => `${p.eco}:${p.name}`), bins: facts.bins, licenses: [...facts.licenses], node: facts.node?.raw, python: facts.python?.raw },
   }
 }
@@ -427,23 +430,13 @@ function stripComments(lines) {
   })
 }
 
-function runChecker(readme) {
-  const checker = join(here, 'check-readme.mjs')
-  try {
-    return JSON.parse(execFileSync(process.execPath, [checker, readme, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))
-  } catch (e) {
-    try { return JSON.parse(e.stdout) } catch { return null }
-  }
-}
-
-function runMedia(root) {
-  const checker = join(here, '..', '..', 'media', 'scripts', 'check-media.mjs')
-  if (!existsSync(checker)) return null
-  try {
-    return JSON.parse(execFileSync(process.execPath, [checker, root, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))
-  } catch (e) {
-    try { return JSON.parse(e.stdout) } catch { return null }
-  }
+// Runs a checker for its JSON: { result }, or { error } saying why there is none. Exit 1 only means that it
+// found errors.
+function runJson(script, target) {
+  const r = spawnSync(process.execPath, [script, target, '--json'], { encoding: 'utf8', timeout: 60000, maxBuffer: 64 * 1024 * 1024 })
+  try { return { result: JSON.parse(r.stdout) } } catch {}
+  const line = r.stderr?.split('\n').find((l) => /^\w*Error\b/.test(l)) ?? r.stderr?.trim().split('\n')[0]
+  return { error: r.error?.code === 'ETIMEDOUT' ? 'it took over 60 s' : line || `exit code ${r.status}` }
 }
 
 function listFiles(root) {
@@ -707,6 +700,7 @@ export function format(r) {
     for (const f of r.visuals) out.push(`       ${(f.line ? `L${f.line}` : '').padEnd(6)}${f.message}`)
     out.push('       Run the media skill\'s review: it matches each feature to the picture that shows it and says what to add, replace or animate.')
   }
+  if (r.visualsError) out.push('', `Visuals: not checked, check-media.mjs failed (${r.visualsError})`)
   if (r.history) out.push('', `README last changed ${r.history.readmeChanged} (${r.history.sha}); ${r.history.commitsSince} commit(s) since, latest ${r.history.lastCommit}. For what those commits changed: check-readme-drift.mjs --since ${r.history.sha}`)
   if (r.fixable) out.push('', `${r.fixable} line(s) can be fixed from repo facts alone: run with --patch > readme.patch, then git apply readme.patch`)
   return out.join('\n')
@@ -715,7 +709,8 @@ export function format(r) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2)
   const target = args.find((a) => !a.startsWith('--')) ?? '.'
-  const r = audit(target)
+  let r
+  try { r = audit(target) } catch (e) { console.error(e.message); process.exit(2) }
   if (!r) { console.error(`No README at ${target}`); process.exit(2) }
   if (args.includes('--patch')) process.stdout.write(r.patch)
   else console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : format(r))

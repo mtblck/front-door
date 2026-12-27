@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { validateList, expandVariants, outName, redactSources, keyCombo, keyLabel, describeStep, reportMarkdown, REDACT_PATTERNS } from '../shots.mjs'
+import { validateList, expandVariants, outName, redactSources, keyCombo, keyLabel, describeStep, reportMarkdown, REDACT_PATTERNS, mayTypeSecrets, reach } from '../shots.mjs'
 
 const list = (shots, extra = {}) => ({ url: 'http://localhost:5173', shots, ...extra })
 
@@ -83,4 +83,23 @@ test('the report lists each failure with its step, reason and screenshot, then w
   assert.match(md, /\| add \(dark\) \| step 2: click "#add" \| Waited 10 s \\\| gave up \| \[add-dark\.failed\.png\]\(add-dark\.failed\.png\) \|/)
   assert.match(md, /Page error: TypeError: x is undefined/)
   assert.match(md, /- add-light\.gif \(300 KB, 5\.1 s\)/)
+})
+
+test('numbers, paths and addresses are checked before they reach FFmpeg or the browser', () => {
+  const bad = (shot, extra) => validateList(list([{ name: 'a', ...shot }], extra)).length
+  for (const k of ['width', 'pad', 'lead', 'hold']) assert.equal(bad({ [k]: "400,iw)':-2,metadata=mode=print" }), 1, k)
+  for (const s of [{ width: 0 }, { out: 5 }, { out: 'a.sh' }, { start: 5 }, { start: 'file:///etc/hostname' }, { alt: 7 }, { steps: [{ goto: 'data:text/html,x' }] },
+    { variants: [{ name: 'v', scale: '2' }] }, { variants: [{ name: 'v', isMobile: 'yes' }] }]) assert.equal(bad(s), 1, JSON.stringify(s))
+  for (const url of ['file:///tmp/x.html', 'localhost:5173', 5]) assert.equal(bad({}, { url }), 1, String(url))
+  assert.equal(bad({}, { fps: '25' }), 1)
+  assert.equal(bad({ width: 1200, pad: 0, lead: 0, hold: 0, out: '../x.gif', start: 'http://localhost:3000/a', steps: [{ goto: '/b?c=1:2' }] }), 0)
+})
+
+test('environment variables go only to this machine or an origin named on the command line', () => {
+  for (const u of ['http://localhost:5173/login', 'http://127.0.0.1:80/', 'http://[::1]:3000/', 'http://app.localhost/']) assert.ok(mayTypeSecrets(u), u)
+  for (const u of ['https://example.com/', 'http://localhost.example.com/', 'http://127.0.0.1.example.com/', 'file:///x', 'about:blank']) assert.ok(!mayTypeSecrets(u), u)
+  assert.ok(mayTypeSecrets('https://staging.example.com/login', ['https://staging.example.com']))
+  assert.ok(!mayTypeSecrets('https://evil.example/', ['https://staging.example.com']))
+  assert.deepEqual(reach(list([{ name: 'a', start: '/x', setup: [{ goto: 'http://b.test/' }], steps: [{ fill: '#k', env: 'K' }] }], { login: [{ type: '#p', env: 'P' }] }), 'http://localhost:1'),
+    { origins: ['http://localhost:1', 'http://b.test'], env: ['P', 'K'] })
 })
