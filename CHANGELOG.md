@@ -9,6 +9,37 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- `capture.mjs --check` prints the addresses a shot list opens, the environment variables it types and where they
+  may go, and the session files it uses. (#22)
+
+### Changed
+
+- `capture.mjs` types environment variables only into localhost and the origins you name on the command line. To
+  sign in to a deployed site, pass its address with `--url` or `--allow-origin`. The frame that has the keyboard, and
+  every frame around it, is checked before every character. (#22)
+- Shot lists take http and https addresses only, and `out` has to be a `.gif` in the same repo as the list.
+  `--check` also reports values of the wrong type for `width`, `pad`, `lead`, `hold`, `start`, `out` and `alt`.
+  (#22)
+- `readme audit` exits 2 with the reason, and gives no grade, when the README checker fails. If the media checker
+  fails, the Visuals block says so. (#22)
+
+### Fixed
+
+- `mask` and `redact` in `capture.mjs` work on pages with a strict Content-Security-Policy, inside web components,
+  frames and dialogs, and on SVG text, placeholders, selects, selected text and text split across tags. The blur
+  grows with the largest text in the element, so headings are unreadable too, and a masked element keeps its own
+  transitions. (#22)
+- A `mask` selector the browser rejects stops the run instead of turning off the other masks, a mask that can't
+  blur what it matches fails its shot, and one that matches nothing is named in the output. (#22)
+- A shot whose page navigates while it records no longer hangs or stops the whole run. (#22)
+- `login.failed.png` is masked like the recordings. (#22)
+- A stray `%` in a README link (`docs/100%.md`) no longer crashes the checkers, which made `readme audit` give a
+  higher grade. (#22)
+- `check-media.mjs` reports an image it can't read instead of crashing, and names one outside the repo
+  instead of opening it. (#22)
+
 ## [0.7.0] - 2026-12-06
 
 ### Changed

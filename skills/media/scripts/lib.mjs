@@ -3,16 +3,23 @@
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 
-// Splits argv into positionals and --options. Options named in `valued` take the next word as their value.
-export function parseArgs(argv, valued) {
+// Splits argv into positionals and --options. Options named in `valued` take the next word as their value;
+// ones in `lists` may be repeated, and their values are joined with commas.
+export function parseArgs(argv, valued, lists = []) {
   const out = { _: [] }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (!a.startsWith('--')) out._.push(a)
-    else if (valued.includes(a)) out[a.slice(2)] = argv[++i]
+    else if (valued.includes(a)) out[a.slice(2)] = lists.includes(a) && a.slice(2) in out ? `${out[a.slice(2)]},${argv[++i] ?? ''}` : argv[++i]
     else out[a.slice(2)] = true
   }
   return out
+}
+
+// A promise that fails if it has no answer in time. A browser call can wait forever on a page that went away.
+export function within(promise, ms) {
+  let timer
+  return Promise.race([promise, new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no answer in ${ms / 1000} s`)), ms) })]).finally(() => clearTimeout(timer))
 }
 
 export function needFfmpeg() {

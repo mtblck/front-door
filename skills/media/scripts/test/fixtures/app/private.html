@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Private data in every kind of place (test page)</title><link rel="stylesheet" href="/private.css"></head>
+<body>
+<!-- One row for each way private text can be on a page. capture.test.mjs reads the rows by position, so add new
+     ones at the end. The server sends this page with a Content-Security-Policy that blocks injected styles. -->
+<div class="row">demo.user@example.com</div>
+<div class="row"><b>demo.user</b>@<span>example.com</span></div>
+<div class="row"><input value="demo.user@example.com"></div>
+<div class="row"><input placeholder="demo.user@example.com"></div>
+<div class="row"><select><option>demo.user@example.com</option></select></div>
+<div class="row"><svg width="380" height="40"><text x="0" y="28" font-size="20"><tspan>demo.user@example.com</tspan></text></svg></div>
+<div class="row" id="open"></div>
+<div class="row" id="closed"></div>
+<div class="row"><span class="name">Dana Example</span></div>
+<div class="row" id="masked-in-shadow"></div>
+<div class="row card"><span class="big">Dana Example</span></div>
+<div class="row" id="found">demo.user@example.com</div>
+<div class="row"><iframe sandbox srcdoc="demo.user@example.com"></iframe></div>
+<div class="row"><iframe srcdoc="demo.user@example.com"></iframe></div>
+<div class="row"><iframe src="/framed"></iframe></div>
+<div class="row card"><span class="scaled">Dana Example</span></div>
+<div class="row name"><dialog>Dana Example</dialog></div>
+<div class="row"><iframe src="/sandboxed"></iframe></div>
+<div class="row"><span class="zoomed">demo.user@example.com</span></div>
+<div class="row card"><svg width="380" height="40" viewBox="0 0 38 4"><text x="0" y="3" font-size="3">Dana Example</text></svg></div>
+<div class="row" id="later"></div>
+<script src="/private.js"></script>
+</body>
+</html>

@@ -247,9 +247,10 @@ warn  command          CONTRIBUTING.md: Runs "npm run dev", but package.json has
   compares names and versions, not behavior.
 - `media` can capture only what Claude can open: the project running locally, or a
   site the environment's network allows. Its redaction finds emails and common
-  token formats, not names or addresses; mask those by selector, and look at
-  the frames before you commit them. A GIF is what it can put in a README;
-  video plays there only as an upload you make in GitHub's editor.
+  token formats, not names or addresses, and can't read images or canvases;
+  mask those by selector, and look at the frames before you commit them. A GIF
+  is what it can put in a README; video plays there only as an upload you make
+  in GitHub's editor.
 - They can't see the rendered page or the social preview image. Look at the README on GitHub in light and dark
   themes and at phone width before you merge.
 

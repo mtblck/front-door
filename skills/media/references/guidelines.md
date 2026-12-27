@@ -90,9 +90,19 @@ something that happens on a server.
   bottom of the window (`"showKeys": false` turns it off). Write `Mod+K` for Ctrl on Windows and Linux and ⌘ on
   a Mac.
 - **Blur what's private in every frame.** `"redact": ["email", "token"]` blurs emails, API keys, access
-  tokens, JWTs and long hex ids wherever they appear as text or in an input; `"mask"` blurs whatever a CSS
-  selector matches (avatars, account names, addresses). Redaction can't know a name or a street, so mask those,
-  and still look at the frames before they go in a commit.
+  tokens, JWTs and long hex ids in page text (also when it's split across inline tags or inside a web
+  component), in inputs, placeholders and selects, and in SVG text; `"mask"` blurs whatever a plain CSS selector
+  matches (avatars, account names, addresses). Playwright's `text=` and `:has-text()` and pseudo-elements don't
+  work in `mask` and stop the run. A mask that can't blur what it matches, such as a `display: contents` element
+  with nothing blurred around it, fails its shot. A frame that can't run scripts is blurred whole. The sign-in
+  window gets every mask in the list, for its failure screenshot. Redaction can't know a name or a street, and it
+  can't read images, canvases, CSS-generated text or closed shadow roots written in the HTML, so mask those, and
+  still look at the frames before they go in a commit.
+- **Read a shot list you didn't write before you record it.** `capture.mjs --check` prints the addresses it opens,
+  the environment variables it types and any session file it signs in with. Variables are typed only into
+  localhost and the origins you name with `--url` or `--allow-origin`: the frame that has the keyboard, and
+  every frame around it, is checked before every character, so one on another site is refused. Pages have to be
+  http or https, and every file a run writes stays in the list's repo.
 - **Crop to the part that matters,** with a little padding. A full 1280-wide window shrunk to 880 is hard to
   read.
 - **Light theme by default**; `"theme": "dark"` for a dark-first app. Make both (`"variants": ["light",
@@ -138,12 +148,12 @@ something that happens on a server.
 }
 ```
 
-**The list:** `url`; `viewport` (default 1280 by 800); `scale` (2); `fps` (25); `theme` (`light` or `dark`);
+**The list:** `url` (http or https); `viewport` (default 1280 by 800); `scale` (2); `fps` (25); `theme` (`light` or `dark`);
 `width` (the widest the GIF gets, 1600); `timeout` (how long a step waits, in ms, default 10000);
 `storageState` and `cookies` (paths next to `shots.json`); `login` (steps, run once in their own window);
 `mask` and `redact`; `showKeys`; `variants`; `shots`. Keys that start with `$` or `_` are notes.
 
-**A shot:** `name`; `alt`; `out` (default `<name>.gif`, next to `shots.json`); `start` (a path); `setup`
+**A shot:** `name`; `alt`; `out` (a `.gif` in the same repo, default `<name>.gif` next to `shots.json`); `start` (a path); `setup`
 (steps before recording); `steps`; `crop` (a selector or `{ "x", "y", "width", "height" }`, measured at
 the end of the shot) and `pad` (16); `lead` (ms before the first step, 600) and `hold` (ms after the last,
 1500); `width`; `mask` and `redact` (added to the list's); `variants` (replaces the list's); `theme` and

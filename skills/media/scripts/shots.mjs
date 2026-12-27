@@ -44,6 +44,31 @@ export const REDACT_PATTERNS = {
   ].join('|'),
 }
 
+// An http or https URL, or null.
+export function webUrl(u, base) {
+  try {
+    const url = new URL(u, base)
+    return /^https?:$/.test(url.protocol) ? url : null
+  } catch { return null }
+}
+
+// Whether an environment variable may be typed into a page: one on this machine, or an origin named on the
+// command line. The shot list's own `url` doesn't count, since whoever wrote the list chose it.
+export function mayTypeSecrets(pageUrl, named = []) {
+  const url = webUrl(pageUrl)
+  if (!url) return false
+  return /^(localhost|.+\.localhost|127(\.\d+){3}|\[::1\])$/.test(url.hostname) || named.includes(url.origin)
+}
+
+// Every step of a list, sign-in included.
+const allSteps = (list) => [list.login, ...list.shots.flatMap((s) => [s.setup, s.start ? [{ goto: s.start }] : [], s.steps])].flatMap((x) => x ?? [])
+
+// What a list touches outside its folder: the origins it opens and the environment variables it types.
+export function reach(list, base) {
+  const origins = [base, ...allSteps(list).filter((s) => s.goto).map((s) => s.goto)].map((u) => webUrl(u, base)?.origin).filter(Boolean)
+  return { origins: [...new Set(origins)], env: [...new Set(allSteps(list).map((s) => s.env).filter(Boolean))] }
+}
+
 const kind = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v)
 
 function checkKeys(obj, allowed, where, errors) {
@@ -59,6 +84,8 @@ export function checkStep(s, where, errors) {
   checkKeys(s, [...ACTIONS, ...ANY_STEP, ...(STEP_OPTIONS[a] ?? [])], where, errors)
   for (const k of ['click', 'hover', 'type', 'scrollTo', 'drag', 'fill', 'select', 'waitFor', 'gone', 'waitForText', 'goto', 'press', 'waitForUrl'])
     if (k in s && (typeof s[k] !== 'string' || !s[k])) errors.push(`${where}: "${k}" takes a non-empty string`)
+  // A path is resolved against the list's URL; anything with a scheme must be a web page, not file: or data:.
+  if (typeof s.goto === 'string' && s.goto && !webUrl(s.goto, 'http://localhost')) errors.push(`${where}: "goto" takes a path or an http address`)
   if ('scroll' in s && typeof s.scroll !== 'number') errors.push(`${where}: "scroll" takes a number of pixels`)
   if ('idle' in s && s.idle !== true) errors.push(`${where}: "idle" takes true`)
   for (const k of ['wait', 'timeout', 'delay', 'dx', 'dy', 'steps'])
@@ -90,9 +117,15 @@ export function checkRedact(v, where, errors) {
   }
 }
 
+// `above`: the number has to be greater than this. These reach FFmpeg's filter string, so only numbers will do.
+function checkNumbers(obj, keys, where, errors, above) {
+  for (const k of keys) if (k in obj && !(typeof obj[k] === 'number' && (above === undefined || obj[k] > above)))
+    errors.push(`${where}: "${k}" takes a number${above === undefined ? '' : ` above ${above}`}`)
+}
+
 function checkViewport(v, where, errors) {
   if (v === undefined) return
-  if (kind(v) !== 'object' || typeof v.width !== 'number' || typeof v.height !== 'number') errors.push(`${where}: { "width": 1280, "height": 800 }`)
+  if (kind(v) !== 'object' || !(v.width > 0) || !(v.height > 0) || typeof v.width !== 'number' || typeof v.height !== 'number') errors.push(`${where}: { "width": 1280, "height": 800 }`)
 }
 
 function checkVariants(v, where, errors) {
@@ -108,6 +141,8 @@ function checkVariants(v, where, errors) {
       if (typeof x.name !== 'string' || !/^[a-z0-9][a-z0-9-]*$/i.test(x.name)) errors.push(`${w}: a variant object needs a "name" (letters, digits, hyphens)`)
       if ('theme' in x && !['light', 'dark'].includes(x.theme)) errors.push(`${w}: "theme" is light or dark`)
       checkViewport(x.viewport, `${w}.viewport`, errors)
+      checkNumbers(x, ['scale'], w, errors, 0)
+      if ('isMobile' in x && typeof x.isMobile !== 'boolean') errors.push(`${w}: "isMobile" is true or false`)
     } else errors.push(`${w}: a preset name or { "name", "theme", "viewport" }`)
     const n = typeof x === 'string' ? x : x?.name
     if (n && names.has(n)) errors.push(`${w}: "${n}" is listed twice`)
@@ -123,7 +158,8 @@ export function validateList(list) {
   if (kind(list.shots) !== 'array' || !list.shots.length) errors.push('list: "shots" is a list of at least one shot')
   checkViewport(list.viewport, 'list.viewport', errors)
   if ('theme' in list && !['light', 'dark'].includes(list.theme)) errors.push('list: "theme" is light or dark')
-  for (const k of ['scale', 'fps', 'timeout', 'width']) if (k in list && typeof list[k] !== 'number') errors.push(`list: "${k}" takes a number`)
+  checkNumbers(list, ['scale', 'fps', 'timeout', 'width'], 'list', errors, 0)
+  if ('url' in list && (typeof list.url !== 'string' || !webUrl(list.url))) errors.push('list: "url" is an http or https address. For files on disk, serve them first, such as with `npx serve`')
   for (const k of ['storageState', 'cookies']) if (k in list && (typeof list[k] !== 'string' || !list[k])) errors.push(`list: "${k}" is a path to a JSON file`)
   if ('showKeys' in list && typeof list.showKeys !== 'boolean') errors.push('list: "showKeys" is true or false')
   checkSteps(list.login, 'list.login', errors)
@@ -139,6 +175,11 @@ export function validateList(list) {
     if (typeof shot.name !== 'string' || !/^[A-Za-z0-9][\w.-]*$/.test(shot.name)) errors.push(`${w}: "name" is letters, digits, dots, hyphens and underscores`)
     else if (names.has(shot.name)) errors.push(`${w}: two shots have this name`)
     names.add(shot.name)
+    checkNumbers(shot, ['width'], w, errors, 0)
+    checkNumbers(shot, ['pad', 'lead', 'hold'], w, errors)
+    if ('start' in shot && (typeof shot.start !== 'string' || !webUrl(shot.start, 'http://localhost'))) errors.push(`${w}: "start" takes a path or an http address`)
+    if ('alt' in shot && typeof shot.alt !== 'string') errors.push(`${w}: "alt" takes text`)
+    if ('out' in shot && (typeof shot.out !== 'string' || !/\.gif$/i.test(shot.out))) errors.push(`${w}: "out" is a path ending in .gif`)
     checkSteps(shot.setup, `${w}.setup`, errors)
     checkSteps(shot.steps, `${w}.steps`, errors)
     checkSelectors(shot.mask, `${w}.mask`, errors)

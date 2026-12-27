@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, cpSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -182,4 +182,30 @@ test('visuals from the media checker are listed as recommendations and cost no p
   assert.ok(r.visuals.some((f) => f.rule === 'one-image'), JSON.stringify(r.visuals))
   assert.ok(!r.findings.some((f) => f.rule === 'one-image'))
   assert.match(run(dir), /Visuals \(recommended, not scored\)/)
+})
+
+test('a stray % in a link hides nothing: every other finding still costs points', () => {
+  const body = '# App\n\nTurns photos into one tidy PDF.\n\n{{TAGLINE}}\n\n![The app](missing.png)\n'
+  const before = audit(repo({ 'README.md': body }))
+  const after = audit(repo({ 'README.md': body + '\nSee [this](docs/100%.md), [that](#100%) and ![a chart](50%.png).\n' }))
+  for (const rule of ['placeholder', 'broken-image', 'broken-link', 'anchor']) assert.ok(rules(after, 'accuracy').includes(rule), rule)
+  assert.ok(after.score < before.score, `${before.score} to ${after.score}`)
+  assert.ok(!rules(audit(repo({ 'README.md': '# App\n\n[x](100%.md)\n', '100%.md': 'x' }))).includes('broken-link'), 'a file really named that way is found')
+})
+
+test('a checker that fails is reported, and without the README checker there is no grade', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fd-audit-skills-'))
+  cpSync(join(here, '..'), join(dir, 'readme', 'scripts'), { recursive: true })
+  mkdirSync(join(dir, 'media', 'scripts'), { recursive: true })
+  writeFileSync(join(dir, 'media', 'scripts', 'check-media.mjs'), "throw new Error('media broke')\n")
+  const target = repo({ 'README.md': '# App\n\nA tool.\n' })
+  const go = () => spawnSync(process.execPath, [join(dir, 'readme', 'scripts', 'audit-readme.mjs'), target], { encoding: 'utf8', env })
+  const media = go()
+  assert.equal(media.status, 0)
+  assert.match(media.stdout, /Visuals: not checked, check-media\.mjs failed \(Error: media broke\)/)
+  writeFileSync(join(dir, 'readme', 'scripts', 'check-readme.mjs'), "throw new Error('readme broke')\n")
+  const readme = go()
+  assert.equal(readme.status, 2)
+  assert.equal(readme.stdout, '')
+  assert.match(readme.stderr, /Not graded: check-readme\.mjs failed on README\.md \(Error: readme broke\)/)
 })
