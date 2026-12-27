@@ -9,6 +9,7 @@
 <body>
 <!-- A toast that leaves when its own transition ends, a name in an element with no box, and a broken mask. -->
 <button id="close">Close</button> <button id="loose">Show</button> <button id="break">Break</button>
+<button id="fade">Fade</button> <button id="go">Go</button>
 <p class="toast"><b class="inner">Dana Example</b></p>
 <script>
   const on = (id, f) => { document.getElementById(id).onclick = f }
@@ -18,6 +19,8 @@
     document.body.insertAdjacentHTML('beforeend', '<span class="loose">Dana Example</span>')
     setTimeout(() => document.querySelector('.loose').remove(), 700)
   })
+  on('fade', () => toast.animate([{ filter: 'blur(4px)' }, { filter: 'none' }], { duration: 400, fill: 'forwards' }))
+  on('go', () => { location.href = '/moving?again' })
   on('break', () => { window.__fdMask = () => { throw new Error('broken') } })
 </script>
 </body>

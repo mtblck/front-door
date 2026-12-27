@@ -72,8 +72,12 @@ function findPrivate(root, patterns, hide) {
 // How far to blur an element so nothing in it reads: by its largest text, and by the size of its pictures.
 function blurFor(el, shadowOf) {
   let px = 10
+  // How much transforms enlarge an element on screen. SVG shapes have no layout size, so they count as unscaled.
+  const scaleOf = (e) => { const b = e.getBoundingClientRect(); return Math.sqrt((b.width * b.height) / (e.offsetWidth * e.offsetHeight)) || 1 }
+  const own = scaleOf(el)
   const visit = (e) => {
-    px = Math.max(px, parseFloat(getComputedStyle(e).fontSize) * 0.9)
+    const scale = e === el ? 1 : scaleOf(e) / own
+    px = Math.max(px, parseFloat(getComputedStyle(e).fontSize) * 0.9 * (Number.isFinite(scale) ? Math.max(1, scale) : 1))
     if (/^(img|canvas|video|picture|svg|iframe)$/i.test(e.tagName)) { const b = e.getBoundingClientRect(); px = Math.max(px, Math.min(b.width, b.height) * 0.15) }
     for (const c of [...e.children, ...(shadowOf(e)?.children ?? [])]) visit(c)
   }
@@ -84,13 +88,14 @@ function blurFor(el, shadowOf) {
 // Blurs elements, and drops the blur of those that aren't asked for any more.
 function blurrer() {
   let held = new Map()
-  const holds = (a) => a.playState === 'finished' && a.replaceState !== 'removed'
+  // The newest animation wins, so one the page starts later takes the blur away until it's made again.
+  const holds = (el, { anim, px }) => anim.playState === 'finished' && getComputedStyle(el).filter === `blur(${px}px)`
   return (wanted) => {
     for (const [el, h] of held) if (!wanted.has(el)) h.anim.cancel()
     const next = new Map()
     for (const [el, px] of wanted) {
       let h = held.get(el)
-      if (!h || h.px !== px || !holds(h.anim)) {
+      if (!h || h.px !== px || !holds(el, h)) {
         const anim = el.animate([{ filter: `blur(${px}px)` }, { filter: `blur(${px}px)` }], { duration: 1, fill: 'both' })
         anim.finish()
         h?.anim.cancel()
@@ -132,13 +137,28 @@ function install(selectors, sources) {
   const shadowOf = (el) => el.shadowRoot ?? closed.get(el)
   const hl = new Highlight()
   hl.priority = 2 ** 30 // above the page's own highlights, such as search results
-  const sheet = new CSSStyleSheet()
-  sheet.insertRule('::highlight(fd-redact){color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 0 1em rgba(128,128,128,.95);background-color:rgba(128,128,128,.18)}')
+  // A sheet belongs to the document it was made in, and a frame's first about:blank gives way to its real page.
+  let sheet = null, sheetFor = null
+  const sheetNow = () => {
+    if (sheetFor === document) return sheet
+    sheet = new CSSStyleSheet()
+    sheetFor = document
+    // ::target-text is what a link to a phrase (#:~:text=) marks, drawn over every highlight.
+    for (const s of ['::highlight(fd-redact)', '::target-text']) sheet.insertRule(`${s}{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 1em rgba(128,128,128,.95)!important;background-color:rgba(128,128,128,.18)!important}`)
+    return sheet
+  }
   const blur = blurrer()
-  // A frame that can't run this script can't blur anything in itself. A cross-origin one that can does.
-  const isBlind = (f) => {
-    if (f.hasAttribute('sandbox') && !f.sandbox.contains('allow-scripts')) return true
-    try { return Boolean(f.contentWindow?.document) && !f.contentWindow.__fdMask } catch { return false }
+  // Updates a child frame: what its masks match, or null for one that can't blur itself, because it runs no
+  // scripts or this one broke there. A cross-origin frame can't be asked, and sees to itself.
+  const updateFrame = (f) => {
+    if (f.hasAttribute('sandbox') && !f.sandbox.contains('allow-scripts')) return null
+    try { if (!f.contentWindow?.document) return [] } catch { return [] }
+    try { return f.contentWindow.__fdMask().seen } catch { return null }
+  }
+  // Nothing outside a child frame hears that a blur failed in it, so it hides itself, and its open dialogs.
+  const hideAll = (radii = new Map()) => {
+    for (const el of [document.documentElement, ...allRoots(shadowOf).flatMap((r) => [...r.querySelectorAll(TOP)])]) if (el) radii.set(el, 40)
+    blur(radii)
   }
 
   const redact = (roots, wanted) => {
@@ -152,7 +172,7 @@ function install(selectors, sources) {
       else hl.add(new StaticRange({ startContainer: node, startOffset: start, endContainer: node, endOffset: end }))
     }
     for (const r of roots) {
-      if (!r.adoptedStyleSheets.includes(sheet)) r.adoptedStyleSheets = [...r.adoptedStyleSheets, sheet]
+      if (!r.adoptedStyleSheets.includes(sheetNow())) r.adoptedStyleSheets = [...r.adoptedStyleSheets, sheetNow()]
       for (const el of findPrivate(r, patterns, hide)) wanted.add(el)
     }
   }
@@ -162,7 +182,7 @@ function install(selectors, sources) {
   window.__fdMask = () => {
     if (!document.documentElement) return { seen: [], lost: [] }
     const roots = allRoots(shadowOf)
-    const find = (s) => roots.flatMap((r) => [...r.querySelectorAll(s)]).map((el) => el.closest('text') ?? el)
+    const find = (s) => roots.flatMap((r) => [...r.querySelectorAll(s)]).map((el) => el.closest('text, select') ?? el)
     const wanted = new Set(), blind = new Set(), seen = new Set(), masked = new Map()
     if (patterns.length) redact(roots, wanted)
     for (const s of selectors) {
@@ -172,17 +192,21 @@ function install(selectors, sources) {
       for (const el of masked.get(s)) wanted.add(el)
     }
     for (const f of find('iframe, frame')) {
-      if (isBlind(f)) { wanted.add(f); blind.add(f) } else try { for (const s of f.contentWindow.__fdMask().seen) seen.add(s) } catch {}
+      const inside = updateFrame(f)
+      if (!inside) { wanted.add(f); blind.add(f) }
+      for (const s of inside ?? []) seen.add(s)
     }
     const radii = new Map([...wanted].map((el) => [el, blind.has(el) ? 40 : blurFor(el, shadowOf)]))
     blur(radii)
     const lost = [...masked].filter(([, els]) => els.some((el) => isBare(el, TOP))).map(([s]) => `what the mask "${s}" matches`)
     if ([...wanted].some((el) => isBare(el, TOP)) && !lost.length) lost.push('something private on the page')
-    // Nothing outside a child frame hears about this, so it hides itself.
-    if (lost.length && child) blur(radii.set(document.documentElement, 40))
+    if (lost.length && child) hideAll(radii)
     return { seen: [...seen], lost }
   }
-  const loop = () => { try { window.__fdMask() } catch {} requestAnimationFrame(loop) }
+  const loop = () => {
+    try { window.__fdMask() } catch { if (child) hideAll() }
+    requestAnimationFrame(loop)
+  }
   loop()
 }
 

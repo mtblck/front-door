@@ -28,7 +28,7 @@ export function start({ port = 0, password = 'correct-horse', delay = 1200 } = {
     if (url.pathname === '/private.css') return res.writeHead(200, { 'content-type': 'text/css' }).end(page('private.css'))
     if (url.pathname === '/private.js') return res.writeHead(200, { 'content-type': 'text/javascript' }).end(page('private.js'))
     if (url.pathname === '/got') { server.got.push(url.search.slice(1)); return res.writeHead(204).end() }
-    if (['/moving', '/secrets', '/take'].includes(url.pathname)) return res.writeHead(200, { 'content-type': 'text/html' }).end(page(`${url.pathname.slice(1)}.html`))
+    if (['/framed', '/moving', '/secrets', '/spoof', '/take'].includes(url.pathname)) return res.writeHead(200, { 'content-type': 'text/html' }).end(page(`${url.pathname.slice(1)}.html`))
     if (url.pathname === '/login') return res.writeHead(200, { 'content-type': 'text/html' }).end(page('login.html'))
     if (!signedIn) return res.writeHead(302, { location: '/login' }).end()
     if (url.pathname === '/api/report') {

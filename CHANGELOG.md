@@ -17,8 +17,8 @@ version with the date and bumps `plugin.json` to match.
 ### Changed
 
 - `capture.mjs` types environment variables only into localhost and the origins you name on the command line. To
-  sign in to a deployed site, pass its address with `--url` or `--allow-origin`. The frame that has the keyboard is
-  checked before every character. (#22)
+  sign in to a deployed site, pass its address with `--url` or `--allow-origin`. The frame that has the keyboard, and
+  every frame around it, is checked before every character. (#22)
 - Shot lists take http and https addresses only, and `out` has to be a `.gif` in the same repo as the list.
   `--check` also reports values of the wrong type for `width`, `pad`, `lead`, `hold`, `start`, `out` and `alt`.
   (#22)
@@ -27,8 +27,8 @@ version with the date and bumps `plugin.json` to match.
 
 ### Fixed
 
-- `mask` and `redact` in `capture.mjs` work on pages with a strict Content-Security-Policy, inside web components
-  and sandboxed frames, and on SVG text, placeholders, selects, selected text and text split across tags. The blur
+- `mask` and `redact` in `capture.mjs` work on pages with a strict Content-Security-Policy, inside web components,
+  frames and dialogs, and on SVG text, placeholders, selects, selected text and text split across tags. The blur
   grows with the largest text in the element, so headings are unreadable too, and a masked element keeps its own
   transitions. (#22)
 - A `mask` selector the browser rejects stops the run instead of turning off the other masks, a mask that can't

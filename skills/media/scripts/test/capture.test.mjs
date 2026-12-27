@@ -83,10 +83,10 @@ test('masks and redaction reach every kind of element, under a strict style poli
   const dir = mkdtempSync(join(tmpdir(), 'fd-capture-mask-'))
   const url = `http://127.0.0.1:${server.address().port}`
   const file = join(dir, 'shots.json')
-  const write = (o) => writeFileSync(file, JSON.stringify({ url, viewport: { width: 600, height: 560 }, scale: 1, timeout: 1000, ...o }))
+  const write = (o) => writeFileSync(file, JSON.stringify({ url, viewport: { width: 600, height: 720 }, scale: 1, timeout: 1000, ...o }))
   const shot = (o) => ({ start: '/private', lead: 100, hold: 200, steps: [{ wait: 100 }], ...o })
   const hide = { redact: ['email'], mask: ['.name', '.card', '.not-here'] }
-  const rows = 13
+  const rows = 17
   const blurred = (f, last) => { const d = darkestRows(f, rows, last); assert.ok(d.every((v) => v > 170), `every row is blurred in ${f}: ${d}`) }
   try {
     write({ shots: [shot({ name: 'plain' }), shot({ name: 'hidden', ...hide }), shot({ name: 'selected', ...hide, start: '/private?selected' }), shot({ name: 'stuck', ...hide, steps: [{ click: '#nope' }] })] })
@@ -124,13 +124,16 @@ test('a masked element keeps its own transitions, and a mask that stops holding 
     writeFileSync(file, JSON.stringify({ url: `http://127.0.0.1:${server.address().port}`, scale: 1, timeout: 2000, shots: [
       shot('loose', ['.loose'], [{ click: '#loose', wait: 1500 }]),
       shot('broken', ['.toast'], [{ click: '#break', wait: 1500 }]),
+      shot('fade', ['.toast'], [{ click: '#fade', wait: 700 }]),
+      shot('goes', ['.toast'], [{ click: '#go' }, { waitForUrl: 'again' }, { waitFor: '.toast' }]),
       shot('toast', ['.toast', '.toast *'], [{ click: '#close' }, { gone: '.toast' }]),
     ] }))
     const r = await runCapture([file])
     assert.equal(r.code, 1, r.stderr)
     assert.match(r.stderr, /loose: masking: Masking can't blur what the mask "\.loose" matches/)
     assert.match(r.stderr, /broken: masking: Masking stopped working: Error: broken/)
-    assert.match(readFileSync(join(dir, 'capture-report.md'), 'utf8'), /1 of 3 recordings made, 2 failed/)
+    assert.match(readFileSync(join(dir, 'capture-report.md'), 'utf8'), /3 of 5 recordings made, 2 failed/)
+    assert.ok(darkestRows(join(dir, 'fade.gif'), 4)[3] > 60, 'an animation the page starts later does not show the name')
     assert.ok(existsSync(join(dir, 'toast.gif')) && !existsSync(join(dir, 'loose.gif')) && !existsSync(join(dir, 'broken.gif')) && !existsSync(join(dir, 'broken.failed.png')))
   } finally {
     server.close()
@@ -156,13 +159,17 @@ test('environment variables reach only the origins that are named, whatever the 
       shot('direct', `${other}/take`, { type: '#p', env }),
       shot('frame-type', '/secrets', { type: '#frame', env }),
       shot('frame-fill', '/secrets', { fill: '#frame >> internal:control=enter-frame >> #p', env }),
+      shot('spoof-type', `${other}/spoof`, { type: '#p', env }),
+      shot('spoof-fill', `${other}/spoof`, { fill: '#p', env }),
+      shot('widget', '/secrets', { type: '#widget', env }),
       shot('leaves', '/secrets', { type: '#leave', env, delay: 150 }),
       shot('local', '/secrets', { type: '#local', env, delay: 5 }),
+      shot('local-fill', '/secrets', { fill: '#local', env }),
     ] })
     assert.equal(refused.code, 1, refused.stderr)
     assert.equal(refused.got, undefined, 'the other origin was sent nothing')
-    for (const n of ['direct', 'frame-type', 'frame-fill', 'leaves']) assert.match(refused.stderr, new RegExp(`${n}: step 1: .*Not typing ${env} into ${other}: pass --allow-origin`))
-    assert.ok(existsSync(join(dir, 'local.gif')))
+    for (const n of ['direct', 'frame-type', 'frame-fill', 'spoof-type', 'spoof-fill', 'widget', 'leaves']) assert.match(refused.stderr, new RegExp(`${n}: step 1: .*Not typing ${env} into ${other}: pass --allow-origin`))
+    assert.ok(existsSync(join(dir, 'local.gif')) && existsSync(join(dir, 'local-fill.gif')))
     // The list's own url is not a permission; the same address on the command line is.
     const list = { url: other, shots: [shot('a', '/take', { type: '#p', env, delay: 5 })] }
     assert.equal((await go(list)).got, undefined)
@@ -200,7 +207,7 @@ test('--check says what a list opens and types, and refuses one that writes outs
     symlinkSync(join(dir, 'other'), join(dir, 'repo', 'away'))
     symlinkSync(join(dir, 'other', 'new.gif'), join(dir, 'repo', 'docs', 'link.gif'))
     assert.match(check({ steps: [{ goto: 'https://example.com/x' }, { type: '#a', env: 'DEMO_PASSWORD' }] }).out, /Opens http:\/\/localhost:5173, https:\/\/example\.com\nTypes the environment variable DEMO_PASSWORD, only into localhost\n  not into https:\/\/example\.com: pass --allow-origin/)
-    assert.match(check({ steps: [{ type: '#a', env: 'P' }] }, {}, ['--allow-origin', 'https://a.test/x']).out, /only into localhost, https:\/\/a\.test\n$/)
+    assert.match(check({ steps: [{ type: '#a', env: 'P' }] }, {}, ['--allow-origin', 'https://a.test/x', '--allow-origin', 'https://b.test']).out, /only into localhost, https:\/\/a\.test, https:\/\/b\.test\n$/)
     for (const flags of [['--allow-origin', 'a.test'], ['--allow-origin']]) assert.match(check({}, {}, flags).out, /takes full addresses, such as/)
     assert.equal(check({}, { url: 'localhost:1' }, ['--url', 'http://localhost:1']).code, 0, '--url replaces a bad url')
     assert.equal(check({ out: 'missing/a.gif' }, {}, ['--only', 'other']).code, 0)

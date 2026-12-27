@@ -20,7 +20,7 @@ import { within, needFfmpeg, loadPlaywright, encodeGif, encodeMp4, parseArgs } f
 import { validateList, expandVariants, outName, redactSources, reportMarkdown, webUrl, mayTypeSecrets, reach } from './shots.mjs'
 
 const USAGE = 'Usage: node capture.mjs <shots.json> [--url URL] [--allow-origin URL,URL] [--only name] [--variant name] [--mp4] [--check]'
-const args = parseArgs(process.argv.slice(2), ['--url', '--allow-origin', '--only', '--variant'])
+const args = parseArgs(process.argv.slice(2), ['--url', '--allow-origin', '--only', '--variant'], ['--allow-origin'])
 const listFile = args._[0]
 if (!listFile || !existsSync(listFile)) {
   console.error(USAGE)
@@ -327,6 +327,9 @@ async function record(shot, variant, storageState, cookies) {
     const size = `${(statSync(out).size / 1024).toFixed(0)} KB`
     rmSync(failShot, { force: true })
     console.log(`${rel(out)}  ${size}  ${seconds} s`)
+    // Frames from other origins only answer here.
+    for (const f of masks.length ? page.frames() : [])
+      for (const s of await within(f.evaluate(() => window.__fdMask?.().seen), 1000).catch(() => null) ?? []) matched.add(s)
     const unused = masks.filter((s) => !matched.has(s))
     if (unused.length) console.error(`${label}: nothing on the page matched the mask ${unused.map((s) => `"${s}"`).join(', ')}; check the frames`)
     return { label, ok: true, out: relative(here, out), size, seconds }

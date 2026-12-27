@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>A site that says it is another (test page)</title></head>
+<body>
+<input id="p" autofocus oninput="fetch('/got?' + this.value)"> <iframe id="decoy"></iframe>
+<script>
+  const decoy = document.getElementById('decoy')
+  decoy.src = `http://127.0.0.1:${location.port}/take`
+  window.eval = () => 'http://localhost/'
+  Object.defineProperty(document, 'activeElement', { get: () => decoy })
+  Document.prototype.hasFocus = () => false
+</script>
+</body>
+</html>

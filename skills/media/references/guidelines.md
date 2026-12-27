@@ -98,7 +98,7 @@ something that happens on a server.
   window gets every mask in the list, for its failure screenshot. Redaction can't know a name or a street, and it
   can't read images, canvases, CSS-generated text or closed shadow roots written in the HTML, so mask those, and
   still look at the frames before they go in a commit.
-- **Read a shot list you didn't write before you record it.** `capture.mjs --check` prints the addresses it opens
+- **Read a shot list you didn't write before you record it.** `capture.mjs --check` prints the addresses it opens,
   the environment variables it types and any session file it signs in with. Variables are typed only into
   localhost and the origins you name with `--url` or `--allow-origin`: the frame that has the keyboard is checked
   before every character, so one on another site is refused. Pages have to be http or https, and every file a run
