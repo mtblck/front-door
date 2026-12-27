@@ -226,6 +226,29 @@ async function frameOf(cdp, viewport, scale, matched) {
   return { t, data }
 }
 
+// Takes frames for as long as `going()` says.
+async function recordFrames(page, { viewport, scale, frames, loaded, matched }, going) {
+  const connect = () => page.context().newCDPSession(page)
+  let cdp = await connect()
+  for (let misses = 0; going();) {
+    try {
+      const frame = await frameOf(cdp, viewport, scale, matched)
+      // A frame that just loaded and can't blur itself may be readable in this one, so drop it.
+      const fresh = [...loaded]
+      loaded.clear()
+      const { seen, hid } = await hideBlind(page, fresh)
+      for (const s of seen) matched.add(s)
+      if (!hid) frames.push(frame)
+      misses = 0
+    } catch (e) {
+      // A page that is navigating drops a call or never answers it. Ask again, on a new connection.
+      if (e.masking || ++misses > 5) throw e
+      await page.waitForTimeout(100)
+      cdp = await within(connect(), 2000).catch(() => cdp)
+    }
+  }
+}
+
 // Where to crop, in page pixels: a selector's box or the one given, padded and kept in the window.
 async function cropBox(page, shot, viewport) {
   const box = typeof shot.crop === 'string' ? await page.locator(shot.crop).first().boundingBox() : shot.crop
@@ -280,33 +303,14 @@ async function record(shot, variant, storageState, cookies) {
     state.where = 'before recording'
     await page.evaluate(() => document.fonts?.ready).catch(() => {})
     await ctx.idle(3000).catch(() => {})
-    if (masking) for (const s of await assertMasked(page)) matched.add(s)
     const loaded = new Set() // frames that loaded a page since the last screenshot
     if (masking) page.on('framenavigated', (f) => { if (f.parentFrame()) loaded.add(f) })
+    if (masking) for (const s of await assertMasked(page)) matched.add(s)
     // Screenshots in a loop while the steps run: Chromium's screencast paints at 1x whatever the
     // deviceScaleFactor, but a screenshot's clip can scale it, at about 20 frames a second for an 800x500 page at 2x.
     const frames = []
     recording = true
-    recorder = (async () => {
-      let cdp = await context.newCDPSession(page)
-      for (let misses = 0; recording;) {
-        try {
-          const frame = await frameOf(cdp, viewport, scale, masking && matched)
-          // A frame that just loaded and can't blur itself may be readable in this one, so drop it.
-          const fresh = [...loaded]
-          loaded.clear()
-          const { seen, hid } = fresh.length ? await hideBlind(page, fresh) : { seen: [], hid: false }
-          for (const s of seen) matched.add(s)
-          if (!hid) frames.push(frame)
-          misses = 0
-        } catch (e) {
-          // A page that is navigating drops a call or never answers it. Ask again, on a new connection.
-          if (e.masking || ++misses > 5) throw e
-          await page.waitForTimeout(100)
-          cdp = await within(context.newCDPSession(page), 2000).catch(() => cdp)
-        }
-      }
-    })()
+    recorder = recordFrames(page, { viewport, scale, frames, loaded, matched: masking && matched }, () => recording)
     const played = (async () => {
       await page.mouse.move(viewport.width / 2, viewport.height + 5)
       await page.waitForTimeout(shot.lead ?? 600)
@@ -335,6 +339,7 @@ async function record(shot, variant, storageState, cookies) {
     const size = `${(statSync(out).size / 1024).toFixed(0)} KB`
     rmSync(failShot, { force: true })
     console.log(`${rel(out)}  ${size}  ${seconds} s`)
+    if (masks.length) for (const s of (await hideBlind(page).catch(() => null))?.seen ?? []) matched.add(s)
     const unused = masks.filter((s) => !matched.has(s))
     if (unused.length) console.error(`${label}: nothing on the page matched the mask ${unused.map((s) => `"${s}"`).join(', ')}; check the frames`)
     return { label, ok: true, out: relative(here, out), size, seconds }

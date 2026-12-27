@@ -43,11 +43,13 @@ async function askFocused(page) {
 // A frame that goes away or navigates while it's asked fails the whole round, so ask everything again: leaving it
 // out could miss the frame that has the keyboard.
 async function focusedAddresses(page) {
+  let last = 'no answer in 5 s'
   for (const until = Date.now() + 5000; ;) {
     try {
       return await within(askFocused(page), Math.max(1, until - Date.now()))
     } catch (e) {
-      if (Date.now() >= until) throw new Error(`Can't tell which frame has the keyboard, so nothing more was typed (${e.message.split('\n')[0]})`)
+      if (Date.now() >= until) throw new Error(`Can't tell which frame has the keyboard, so nothing more was typed (${last})`)
+      last = e.message.split('\n')[0]
       await page.waitForTimeout(10)
     }
   }

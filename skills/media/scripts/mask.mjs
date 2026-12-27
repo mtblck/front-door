@@ -130,6 +130,28 @@ function isBare(el, topLayer) {
   return true
 }
 
+// The rule that hides redacted text, as a function that returns its sheet. A sheet belongs to the document it was
+// made in, and a frame's first about:blank gives way to its real page.
+function redactionSheet() {
+  let sheet = null, sheetFor = null
+  return () => {
+    if (sheetFor === document) return sheet
+    sheet = new CSSStyleSheet()
+    sheetFor = document
+    // ::target-text is what a link to a phrase (#:~:text=) marks, drawn over every highlight.
+    for (const s of ['::highlight(fd-redact)', '::target-text']) sheet.insertRule(`${s}{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 1em rgba(128,128,128,.95)!important;background-color:rgba(128,128,128,.18)!important}`)
+    return sheet
+  }
+}
+
+// Updates a child frame: what its masks match, or null for one that can't blur itself, because it runs no
+// scripts or this one broke there. A cross-origin frame can't be asked, and sees to itself.
+function updateFrame(f) {
+  if (f.hasAttribute('sandbox') && !f.sandbox.contains('allow-scripts')) return null
+  try { if (!f.contentWindow?.document) return [] } catch { return [] }
+  try { return f.contentWindow.__fdMask().seen } catch { return null }
+}
+
 function install(selectors, sources) {
   const TOP = ':is(:modal, :popover-open, :fullscreen)'
   const patterns = sources.map((s) => new RegExp(s, 'g'))
@@ -145,26 +167,10 @@ function install(selectors, sources) {
   const shadowOf = (el) => el.shadowRoot ?? closed.get(el)
   const hl = new Highlight()
   hl.priority = 2 ** 30 // above the page's own highlights, such as search results
-  // A sheet belongs to the document it was made in, and a frame's first about:blank gives way to its real page.
-  let sheet = null, sheetFor = null
-  const sheetNow = () => {
-    if (sheetFor === document) return sheet
-    sheet = new CSSStyleSheet()
-    sheetFor = document
-    // ::target-text is what a link to a phrase (#:~:text=) marks, drawn over every highlight.
-    for (const s of ['::highlight(fd-redact)', '::target-text']) sheet.insertRule(`${s}{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 1em rgba(128,128,128,.95)!important;background-color:rgba(128,128,128,.18)!important}`)
-    return sheet
-  }
+  const sheetNow = redactionSheet()
   const blur = blurrer()
   // Elements around frames that can't blur themselves, found by hideBlind() from outside the page.
   window.__fdBlind = new Set()
-  // Updates a child frame: what its masks match, or null for one that can't blur itself, because it runs no
-  // scripts or this one broke there. A cross-origin frame can't be asked, and sees to itself.
-  const updateFrame = (f) => {
-    if (f.hasAttribute('sandbox') && !f.sandbox.contains('allow-scripts')) return null
-    try { if (!f.contentWindow?.document) return [] } catch { return [] }
-    try { return f.contentWindow.__fdMask().seen } catch { return null }
-  }
   // Nothing outside a child frame hears that a blur failed in it, so it hides itself, and its open dialogs.
   const hideAll = (radii = new Map()) => {
     for (const el of [document.documentElement, ...allRoots(shadowOf).flatMap((r) => [...r.querySelectorAll(TOP)])]) if (el) radii.set(el, 40)
@@ -221,7 +227,7 @@ function install(selectors, sources) {
   loop()
 }
 
-const SCRIPT = [matchSpans, allRoots, textRuns, findPrivate, blurFor, blurrer, isBare, install]
+const SCRIPT = [matchSpans, allRoots, textRuns, findPrivate, blurFor, blurrer, isBare, redactionSheet, updateFrame, install]
 export const maskScript = (selectors, sources) => `(() => {\n${SCRIPT.join('\n')}\ninstall(${JSON.stringify(selectors)}, ${JSON.stringify(sources)})\n})()`
 
 // The mask selectors that can't work: ones the browser rejects (masks are plain CSS, so not Playwright's text=
@@ -250,15 +256,17 @@ export async function hideBlind(page, frames = page.frames()) {
       t.dispatchEvent(new Event('x'))
       return runs && window.__fdMask().seen
     }), 2000).catch(() => null)
-    if (own) { seen.push(...own); continue }
+    seen.push(...(own || []))
     try {
-      const added = await within((async () => (await f.frameElement()).evaluate((el) => {
-        const w = el.ownerDocument.defaultView
-        return !w.__fdBlind.has(el) && Boolean(w.__fdBlind.add(el))
-      }))(), 2000)
+      // A frame can also fail to answer because it's navigating, so one that answers later is shown again.
+      const added = await within((async () => (await f.frameElement()).evaluate((el, blind) => {
+        const known = el.ownerDocument.defaultView.__fdBlind
+        if (!blind) known.delete(el)
+        return blind && !known.has(el) && Boolean(known.add(el))
+      }, !own))(), 2000)
       hid ||= added
     } catch (e) {
-      if (!f.isDetached() && !page.isClosed()) throw maskError(`Masking can't reach a frame (${e.message.split('\n')[0]})`)
+      if (!own && !f.isDetached() && !page.isClosed()) throw maskError(`Masking can't reach a frame (${e.message.split('\n')[0]})`)
     }
   }
   return { seen, hid }

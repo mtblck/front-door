@@ -97,9 +97,10 @@ test('masks and redaction reach every kind of element, under a strict style poli
     blurred(join(dir, 'hidden.gif'))
     blurred(join(dir, 'selected.gif'))
     // The last row's frame loads mid-recording: seen in the plain shot, blurred in every frame of the masked one.
-    write({ shots: [shot({ name: 'later-plain', start: '/private?later', hold: 1200 }), shot({ name: 'later', start: '/private?later', hold: 1200, ...hide })] })
-    assert.equal((await runCapture([file])).code, 0)
+    write({ shots: [shot({ name: 'later-plain', start: '/private?later', hold: 1200 }), shot({ name: 'later', start: '/private?later', hold: 1200, ...hide }), shot({ name: 'swap', start: '/private?swap', hold: 2500, ...hide })] })
+    assert.equal((await runCapture([file, '--mp4'])).code, 0)
     assert.ok(darkestRows(join(dir, 'later-plain.gif'), rows + 1)[rows] < 60)
+    assert.ok(darkestRows(join(dir, 'swap.mp4'), rows + 1)[rows] < 60, 'a frame that can blur itself is shown again')
     const every = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', join(dir, 'later.gif'), '-vf', `crop=360:40:30:${rows * 40}`, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 1e8 })
     assert.ok(Math.min(...[...Array(every.length / 14400).keys()].map((i) => Math.min(...every.subarray(i * 14400, (i + 1) * 14400)))) > 170)
     blurred(join(dir, 'stuck.failed.png'), [])

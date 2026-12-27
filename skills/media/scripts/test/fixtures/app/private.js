@@ -11,3 +11,10 @@ if (location.search === '?selected') getSelection().selectAllChildren(document.b
 document.querySelector('dialog').showModal()
 // Loads while the recording runs.
 if (location.search === '?later') setTimeout(() => { document.getElementById('later').innerHTML = '<iframe src="/sandboxed"></iframe>' }, 700)
+// A frame that can't blur itself, then an ordinary one in the same element.
+if (location.search === '?swap') {
+  const f = document.createElement('iframe')
+  f.src = '/sandboxed'
+  document.getElementById('later').append(f)
+  setTimeout(() => { f.src = '/framed?public' }, 1200)
+}
