@@ -2,7 +2,7 @@
  * Words and pictures the Front Door pages share. Every number here comes from
  * the plugin's own research (skills/readme/references/research.md, sampled
  * 2026-12-05); every loop was rendered by its media skill from the scenes in
- * .github/readme/, and every checker line is real output on its test fixtures.
+ * .github/readme/, and every checker line is a message it really prints, some shortened.
  */
 import PAGES from './pages.json'
 import plugin from '../../.claude-plugin/plugin.json'

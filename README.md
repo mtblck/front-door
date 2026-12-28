@@ -269,4 +269,7 @@ node --test "skills/*/scripts/test/*.test.mjs"
 
 ## License
 
-MIT, © 2026 mtblck.
+MIT, © 2026 mtblck. The Front Door name and logos, everything in `brand/` and the copies in `site/` are
+not covered by the MIT license; see [`brand/LICENSE`](brand/LICENSE) and
+[`brand/TRADEMARKS.md`](brand/TRADEMARKS.md). The website's fonts in `site/public/fonts/` are under the SIL Open
+Font License, with a copy beside each.
