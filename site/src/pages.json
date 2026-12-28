@@ -1,0 +1,5 @@
+[
+  { "key": "home", "path": "/skills/front-door/", "label": "Overview" },
+  { "key": "skills", "path": "/skills/front-door/skills/", "label": "Skills" },
+  { "key": "research", "path": "/skills/front-door/research/", "label": "Research" }
+]

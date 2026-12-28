@@ -1,0 +1,129 @@
+/* ── Doors: the hero doorway, and the arched frames around each loop ───── */
+.fd-hero {
+  text-align: center;
+  padding-top: clamp(40px, 6vw, 72px);
+}
+.fd-hero h1,
+.fd-page-hero h1 {
+  margin: 22px auto 0;
+  max-width: 920px;
+  font-weight: 800;
+  font-size: clamp(48px, 8.4vw, 104px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: var(--fd-head);
+}
+.fd-hero h1 em,
+.fd-page-hero h1 em {
+  font-style: normal;
+  color: var(--fd-way);
+}
+.fd-hero .fd-lead {
+  margin-left: auto;
+  margin-right: auto;
+}
+.fd-hero-cmd {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-top: 32px;
+}
+.fd-hero-cmd .fd-cmd {
+  max-width: 100%;
+}
+.fd-hero-cmd p {
+  font-size: 15px;
+  color: var(--fd-text-3);
+}
+.fd-hero-cmd a {
+  color: var(--fd-head);
+  font-weight: 800;
+}
+.fd-doorway {
+  position: relative;
+  width: min(780px, 100%);
+  margin: clamp(48px, 7vw, 80px) auto 0;
+  padding: 0 clamp(0px, 4vw, 60px);
+}
+.fd-doorway-frame {
+  --fd-jamb: clamp(12px, 2.6vw, 28px);
+  --fd-knob-size: clamp(26px, 4vw, 44px);
+  position: relative;
+  padding: var(--fd-jamb) var(--fd-jamb) 0;
+  border-radius: clamp(24px, 4vw, 40px) clamp(24px, 4vw, 40px) 0 0;
+  background: var(--fd-green);
+}
+.fd-doorway-pane {
+  overflow: hidden;
+  border-radius: clamp(14px, 2.4vw, 22px) clamp(14px, 2.4vw, 22px) 0 0;
+  background: var(--fd-paper);
+}
+.fd-doorway-lines {
+  padding: clamp(10px, 2vw, 22px) clamp(18px, 4vw, 40px) clamp(28px, 6vw, 64px);
+}
+.fd-doorway-lines i {
+  display: block;
+  height: clamp(8px, 1.2vw, 14px);
+  margin-top: clamp(8px, 1.2vw, 14px);
+  border-radius: 999px;
+  background: var(--fd-mint);
+}
+.fd-doorway-lines i:nth-child(1) {
+  width: 70%;
+}
+.fd-doorway-lines i:nth-child(2) {
+  width: 55%;
+}
+.fd-doorway-lines i:nth-child(3) {
+  width: 62%;
+}
+.fd-doorway-knob {
+  position: absolute;
+  /* Centered on the right jamb: half the jamb in from the edge, less half the knob. */
+  right: calc((var(--fd-jamb) - var(--fd-knob-size)) / 2);
+  bottom: 22%;
+  width: var(--fd-knob-size);
+  height: var(--fd-knob-size);
+  border-radius: 50%;
+  background: var(--fd-knob);
+  border: clamp(4px, 0.6vw, 6px) solid var(--fd-bg);
+  box-shadow: 0 0 0 2px var(--fd-green);
+}
+.fd-doorway-step {
+  display: block;
+  height: clamp(18px, 3vw, 36px);
+  margin: 0 clamp(-60px, -4vw, -10px);
+  border-radius: 999px;
+  background: var(--fd-green);
+}
+.fd-hero::after {
+  content: '';
+  display: block;
+  height: 1px;
+  background: var(--fd-rule);
+}
+
+.fd-door {
+  position: relative;
+}
+.fd-door-frame {
+  position: relative;
+  padding: 16px;
+  border-radius: 90px 90px 14px 14px;
+  background: var(--fd-green);
+}
+.fd-door-pane {
+  padding: clamp(36px, 5vw, 54px) 12px 12px;
+  border-radius: 76px 76px 8px 8px;
+  background: var(--fd-pane);
+}
+.fd-door-step {
+  display: block;
+  height: 14px;
+  margin: 8px -12px 0;
+  border-radius: 999px;
+  background: var(--fd-green);
+}

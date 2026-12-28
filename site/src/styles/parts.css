@@ -1,0 +1,191 @@
+/* ── Heads, labels and buttons ─────────────────────────────────────────── */
+.fd-eyebrow {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--fd-chip);
+  color: var(--fd-chip-text);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fd-label {
+  font: 500 14px var(--fd-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fd-accent);
+}
+.fd-h2 {
+  margin-top: 10px;
+  font-weight: 800;
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--fd-head);
+}
+.fd-lead {
+  margin-top: 16px !important;
+  max-width: 660px;
+  font-size: clamp(17px, 1.7vw, 20px);
+  line-height: 1.55;
+  color: var(--fd-text-2);
+}
+.fd-section {
+  padding-top: clamp(80px, 10vw, 120px);
+}
+.fd-more {
+  margin-top: 40px !important;
+}
+.fd-more-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fd-more-row.fd-center {
+  justify-content: center;
+}
+.fd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--fd-green);
+  color: var(--fd-paper) !important;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 16px;
+}
+.fd-btn:hover {
+  background: var(--fd-green-deep);
+}
+.fd-btn-line {
+  background: transparent;
+  color: var(--fd-head) !important;
+  border: 2px solid currentColor;
+}
+.fd-btn-line:hover {
+  background: var(--fd-card);
+}
+.fd-card {
+  background: var(--fd-card);
+  border-radius: 28px;
+  padding: clamp(24px, 4vw, 44px);
+}
+
+/* ── Commands and checker output ───────────────────────────────────────── */
+.fd-cmd {
+  display: flex;
+  align-items: stretch;
+  border-radius: 16px;
+  background: var(--fd-code-bg);
+  color: var(--fd-code-text);
+  overflow: hidden;
+  text-align: left;
+}
+.fd-cmd pre {
+  flex: 1;
+  min-width: 0;
+  padding: 15px 18px;
+  overflow-x: auto;
+  font: 500 15px/1.7 var(--fd-mono);
+}
+.fd-cmd code {
+  font-size: inherit;
+}
+.fd-cmd button {
+  flex: none;
+  align-self: center;
+  margin-right: 10px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fd-knob);
+  color: var(--fd-night);
+  font: 800 14px var(--fd-sans);
+  cursor: pointer;
+}
+.fd-cmd button:hover {
+  background: #f58a6c;
+}
+@media (max-width: 520px) {
+  .fd-cmd {
+    flex-direction: column;
+  }
+  .fd-cmd pre {
+    padding: 14px 16px 4px;
+    font-size: 13px;
+  }
+  .fd-cmd button {
+    align-self: flex-end;
+    margin: 0 10px 10px;
+    min-height: 44px;
+  }
+}
+.fd-out {
+  margin-top: 16px !important;
+  padding: 16px 18px !important;
+  border-radius: 16px;
+  background: var(--fd-code-bg);
+  color: var(--fd-code-text);
+  font: 500 12.5px/1.75 var(--fd-mono);
+  overflow-x: auto;
+}
+.fd-out code {
+  font-size: inherit;
+}
+.fd-out-cmd {
+  color: #8fd3b6;
+}
+.fd-lvl-error {
+  color: #ff8a6b;
+}
+.fd-lvl-warn {
+  color: #f2c46d;
+}
+.fd-lvl-info {
+  color: #7fb7a3;
+}
+
+/* ── Loops ─────────────────────────────────────────────────────────────── */
+.fd-loop {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--fd-card-2);
+}
+.fd-loop video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.fd-loop-toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(15, 23, 20, 0.72);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.fd-loop-toggle:hover,
+.fd-loop-toggle:focus-visible {
+  opacity: 1;
+  background: var(--fd-night);
+}
+@media (pointer: coarse) {
+  .fd-loop-toggle {
+    width: 44px;
+    height: 44px;
+  }
+}
