@@ -1,0 +1,153 @@
+/* The Front Door pages (mattblack.space/skills/front-door/), in Front Door's own
+   brand: Door Green, a coral knob, Paper, Mint and Night, Nunito with JetBrains
+   Mono for commands. The "Doorway" look: warm paper, centered heads, and every
+   picture hung in a green door frame on its doorstep. Light is the home theme;
+   dark keeps the doors and turns the street to Night. */
+
+.fd {
+  --fd-green: #1d5c4b;
+  --fd-green-deep: #174b3d;
+  --fd-knob: #f0704f;
+  --fd-paper: #f7f5ef;
+  --fd-mint: #d9e8df;
+  --fd-night: #0f1714;
+
+  --fd-bg: var(--fd-paper);
+  --fd-card: #ffffff;
+  --fd-card-2: #fbfaf6;
+  --fd-rule: #e3e0d6;
+  --fd-text: #17231f;
+  --fd-text-2: #4a5852;
+  --fd-text-3: #5b6762;
+  --fd-head: var(--fd-green);
+  /* Coral text: the knob is 2.7:1 on Paper, so headings use a deeper coral (3.6:1,
+     large text only) and small labels a deeper one still (5.6:1). */
+  --fd-way: #d9573a;
+  --fd-accent: #a8402a;
+  --fd-pane: #ffffff;
+  --fd-chip: var(--fd-mint);
+  --fd-chip-text: var(--fd-green);
+  --fd-house: var(--fd-mint);
+  --fd-code-bg: #0f1714;
+  --fd-code-text: #d6e2dc;
+  --fd-header: rgba(247, 245, 239, 0.9);
+
+  --fd-sans: 'Nunito Variable', 'Nunito', ui-rounded, system-ui, sans-serif;
+  --fd-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  min-height: 100vh;
+  background: var(--fd-bg);
+  color: var(--fd-text);
+  font: 500 17px/1.55 var(--fd-sans);
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='dark'] .fd {
+  --fd-bg: var(--fd-night);
+  --fd-card: #16211d;
+  --fd-card-2: #1b2823;
+  --fd-rule: #26352f;
+  --fd-text: #e8efeb;
+  --fd-text-2: #b3c3bb;
+  --fd-text-3: #93a59d;
+  --fd-head: #e8efeb;
+  --fd-way: #f58a6c;
+  --fd-accent: #f58a6c;
+  --fd-pane: #1b2823;
+  --fd-chip: #1d3a31;
+  --fd-chip-text: #cfe6da;
+  --fd-house: #2a3d36;
+  --fd-code-bg: #0a110e;
+  --fd-header: rgba(15, 23, 20, 0.9);
+}
+:root {
+  scroll-padding-top: 88px;
+}
+body {
+  margin: 0;
+}
+
+.fd *,
+.fd *::before,
+.fd *::after {
+  box-sizing: border-box;
+}
+.fd h1,
+.fd h2,
+.fd h3,
+.fd p,
+.fd ul,
+.fd ol,
+.fd dl,
+.fd dd,
+.fd figure,
+.fd pre {
+  margin: 0;
+  padding: 0;
+}
+.fd ul,
+.fd ol {
+  list-style: none;
+}
+.fd a {
+  color: inherit;
+}
+.fd img,
+.fd video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.fd code {
+  font-family: var(--fd-mono);
+  font-size: 0.92em;
+}
+.fd button,
+.fd summary,
+.fd [role='button'] {
+  cursor: pointer;
+}
+/* The knob is 2.7:1 on Paper, too faint for a focus ring; the deeper coral passes. */
+.fd :focus-visible {
+  outline: 2px solid var(--fd-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+/* The command panels are dark in both themes: the bright knob reads there. */
+.fd-cmd :focus-visible {
+  outline-color: var(--fd-knob);
+}
+.fd-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.fd-center {
+  text-align: center;
+}
+.fd-center .fd-lead {
+  margin-left: auto;
+  margin-right: auto;
+}
+.fd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fd-skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 30;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--fd-green);
+  color: var(--fd-paper) !important;
+  font-weight: 800;
+}
+.fd-skip:focus {
+  top: 12px;
+}

@@ -1,0 +1,96 @@
+/* ── Footer ────────────────────────────────────────────────────────────── */
+.fd-footer {
+  margin-top: clamp(96px, 12vw, 150px);
+  padding: 56px 0 36px;
+  border-top: 1px solid var(--fd-rule);
+  font-size: 15px;
+  color: var(--fd-text-2);
+}
+.fd-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 40px;
+}
+.fd-footer-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 21px;
+  color: var(--fd-head);
+}
+.fd-footer-name .fd-mark {
+  color: var(--fd-green);
+}
+:root[data-theme='dark'] .fd-footer-name .fd-mark {
+  color: var(--fd-paper);
+}
+.fd-footer-about p + p {
+  margin-top: 12px;
+  max-width: 380px;
+}
+.fd-footer-col h2 {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--fd-head);
+}
+.fd-footer-col ul {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+}
+.fd-footer-col a,
+.fd-footer-base a {
+  display: inline-block;
+  padding: 4px 0;
+  text-decoration: none;
+}
+.fd-footer-col a:hover,
+.fd-footer-base a:hover {
+  color: var(--fd-text);
+  text-decoration: underline;
+  text-decoration-color: var(--fd-knob);
+  text-underline-offset: 4px;
+}
+.fd-footer-col a[aria-current='page'] {
+  color: var(--fd-head);
+  font-weight: 800;
+}
+.fd-footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px dashed var(--fd-rule);
+}
+.fd-footer-base a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 860px) {
+  .fd-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fd-footer-about {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The tip button (Matt's tipjar package) on this palette. The menu's list sits
+   beside the button, so the colors go on the wrapper the two share. */
+.fd .tipjar-menu,
+.fd .fd-tipjar {
+  --tipjar-bg: #1d5c4b;
+  --tipjar-label: #f7f5ef;
+  --tipjar-ring: #f0704f;
+  --tipjar-accent: #f0704f;
+  --tipjar-font: var(--fd-sans);
+}
+.fd .tipjar-menu button,
+.fd .fd-tipjar button,
+.fd .tipjar-menu a,
+.fd .fd-tipjar a {
+  cursor: pointer;
+}
